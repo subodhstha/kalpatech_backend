@@ -11,6 +11,8 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
+import os
+from dotenv import load_dotenv
 
 import environ
 import dj_database_url
@@ -18,21 +20,27 @@ import dj_database_url
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+<<<<<<< HEAD
 env = environ.Env()
 environ.Env.read_env(BASE_DIR / ".env")
 
 
+=======
+load_dotenv(BASE_DIR / ".env")
+>>>>>>> 1d73dc49e28a0df8f448f12f1d1df2af1ba352e0
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+SECRET_KEY = os.getenv(
+    "SECRET_KEY",
+    "django-insecure-r8#uh7xj#tug55n6k3y(uj#-sk8+hp3enttce9*qm4ov55#ll2",
+)
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-r8#uh7xj#tug55n6k3y(uj#-sk8+hp3enttce9*qm4ov55#ll2'
+DEBUG = os.getenv("DEBUG", "True") == "True"
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    if host.strip()
+]
 
 
 # Application definition
@@ -117,6 +125,7 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 
+
 # Internationalization
 # https://docs.djangoproject.com/en/6.1/topics/i18n/
 
@@ -143,3 +152,61 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+INSTALLED_APPS += [
+    # Third-party applications
+    "rest_framework",
+    "corsheaders",
+    "drf_spectacular",
+
+    # Project applications
+    "apps.accounts",
+    "apps.services",
+    "apps.projects",
+    "apps.blogs",
+    "apps.careers",
+    "apps.inquiries",
+    "apps.testimonials",
+    "apps.team",
+    "apps.gallery",
+]
+MIDDLEWARE.insert(
+    1,
+    "corsheaders.middleware.CorsMiddleware"
+)
+_frontend_url = os.getenv("FRONTEND_URL", "http://localhost:3000").strip()
+CORS_ALLOWED_ORIGINS = list(
+    dict.fromkeys(
+        origin.strip()
+        for origin in [
+            _frontend_url,
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+        ]
+        if origin.strip()
+    )
+)
+REST_FRAMEWORK = {
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAdminUser",
+    ],
+    "DEFAULT_SCHEMA_CLASS":
+        "drf_spectacular.openapi.AutoSchema",
+}
+if os.getenv("DB_ENGINE") == "postgresql":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.environ["DB_NAME"],
+            "USER": os.environ["DB_USER"],
+            "PASSWORD": os.environ["DB_PASSWORD"],
+            "HOST": os.getenv("DB_HOST", "localhost"),
+            "PORT": os.getenv("DB_PORT", "5432"),
+        }
+    }
+TIME_ZONE = "Asia/Kathmandu"
+
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
+STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
