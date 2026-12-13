@@ -20,14 +20,10 @@ import dj_database_url
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-<<<<<<< HEAD
 env = environ.Env()
 environ.Env.read_env(BASE_DIR / ".env")
 
 
-=======
-load_dotenv(BASE_DIR / ".env")
->>>>>>> 1d73dc49e28a0df8f448f12f1d1df2af1ba352e0
 
 SECRET_KEY = os.getenv(
     "SECRET_KEY",
