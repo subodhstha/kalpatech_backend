@@ -19,25 +19,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
 
-SECRET_KEY = os.environ["SECRET_KEY"]
+SECRET_KEY = os.getenv(
+    "SECRET_KEY",
+    "django-insecure-r8#uh7xj#tug55n6k3y(uj#-sk8+hp3enttce9*qm4ov55#ll2",
+)
 
-DEBUG = os.getenv("DEBUG", "False") == "True"
+DEBUG = os.getenv("DEBUG", "True") == "True"
 
-ALLOWED_HOSTS = os.getenv(
-    "ALLOWED_HOSTS", "localhost,127.0.0.1"
-).split(",")
-
-
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
-
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-r8#uh7xj#tug55n6k3y(uj#-sk8+hp3enttce9*qm4ov55#ll2'
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+    if host.strip()
+]
 
 
 # Application definition
@@ -159,12 +152,18 @@ MIDDLEWARE.insert(
     1,
     "corsheaders.middleware.CorsMiddleware"
 )
-CORS_ALLOWED_ORIGINS = [
-    os.getenv(
-        "FRONTEND_URL",
-        "http://localhost:3000"
+_frontend_url = os.getenv("FRONTEND_URL", "http://localhost:3000").strip()
+CORS_ALLOWED_ORIGINS = list(
+    dict.fromkeys(
+        origin.strip()
+        for origin in [
+            _frontend_url,
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+        ]
+        if origin.strip()
     )
-]
+)
 REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAdminUser",

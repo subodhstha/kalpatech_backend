@@ -1,40 +1,50 @@
-
 from django.db import models
 
+from shared.models import BaseModel
+from shared.validators import (
+    validate_phone_number,
+    validate_message_length,
+)
 
-class Inquiry(models.Model):
+
+class Inquiry(BaseModel):
 
     class Status(models.TextChoices):
+
         NEW = "new", "New"
+
         IN_PROGRESS = "in_progress", "In Progress"
+
         RESOLVED = "resolved", "Resolved"
 
     name = models.CharField(max_length=150)
+
     email = models.EmailField()
+
     phone = models.CharField(
         max_length=20,
-        blank=True
+        blank=True,
+        validators=[validate_phone_number],
     )
+
     subject = models.CharField(max_length=200)
-    message = models.TextField()
+
+    message = models.TextField(
+        validators=[validate_message_length]
+    )
 
     status = models.CharField(
         max_length=20,
         choices=Status.choices,
-        default=Status.NEW
-    )
-
-    created_at = models.DateTimeField(
-        auto_now_add=True
-    )
-
-    updated_at = models.DateTimeField(
-        auto_now=True
+        default=Status.NEW,
     )
 
     class Meta:
+
         ordering = ["-created_at"]
+
         verbose_name_plural = "Inquiries"
 
     def __str__(self):
-        return self.subject
+
+        return f"{self.name} - {self.subject}"
