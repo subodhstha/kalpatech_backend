@@ -20,6 +20,12 @@ urlpatterns = [
         include("apps.inquiries.urls"),
     ),
 
+    # Blog APIs
+    path(
+        "api/v1/",
+        include("apps.blogs.urls"),
+    ),
+
     # OpenAPI schema
     path(
         "api/schema/",
