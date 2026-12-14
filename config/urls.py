@@ -24,7 +24,14 @@ urlpatterns = [
     path(
         "api/v1/",
         include("apps.blogs.urls"),
+    
     ),
+# Services APIs
+    path(
+        "api/v1/",
+        include("apps.services.urls"),
+    ),
+    
 
     # OpenAPI schema
     path(
