@@ -1,8 +1,17 @@
-from rest_framework import filters
-from rest_framework.generics import CreateAPIView
-from rest_framework.permissions import AllowAny
+from rest_framework.generics import (
+    CreateAPIView,
+    ListAPIView,
+    RetrieveAPIView,
+)
 
-from shared.views import BaseCRUDViewSet
+from rest_framework.permissions import (
+    AllowAny,
+    IsAdminUser,
+)
+
+from rest_framework import filters
+
+from shared.pagination import StandardPagination
 
 from .models import Inquiry
 
@@ -12,6 +21,7 @@ from .serializers import (
 )
 
 
+# POST API - Create an inquiry
 class InquiryCreateView(CreateAPIView):
 
     queryset = Inquiry.objects.all()
@@ -21,11 +31,16 @@ class InquiryCreateView(CreateAPIView):
     permission_classes = [AllowAny]
 
 
-class InquiryAdminViewSet(BaseCRUDViewSet):
+# GET API - Retrieve all inquiries
+class InquiryListView(ListAPIView):
 
     queryset = Inquiry.objects.all()
 
     serializer_class = InquiryAdminSerializer
+
+    permission_classes = [IsAdminUser]
+
+    pagination_class = StandardPagination
 
     filter_backends = [
         filters.SearchFilter,
@@ -41,10 +56,10 @@ class InquiryAdminViewSet(BaseCRUDViewSet):
     ]
 
     ordering_fields = [
+        "name",
         "created_at",
         "updated_at",
         "status",
-        "name",
     ]
 
     ordering = ["-created_at"]
@@ -63,3 +78,13 @@ class InquiryAdminViewSet(BaseCRUDViewSet):
             )
 
         return queryset
+
+
+# GET API - Retrieve a specific inquiry
+class InquiryDetailView(RetrieveAPIView):
+
+    queryset = Inquiry.objects.all()
+
+    serializer_class = InquiryAdminSerializer
+
+    permission_classes = [IsAdminUser]
