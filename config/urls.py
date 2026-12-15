@@ -43,6 +43,12 @@ urlpatterns = [
         "api/v1/",
         include("apps.careers.urls"),
     ),
+    
+# Team APIs
+   path(
+    "api/v1/",
+    include("apps.team.urls"),
+),
 
     # OpenAPI schema
     path(
