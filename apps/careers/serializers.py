@@ -1,0 +1,149 @@
+from django.db import transaction
+from django.utils import timezone
+
+from rest_framework import serializers
+
+from .models import Job, JobApplication
+
+
+class JobSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Job
+
+        fields = [
+            "id",
+            "title",
+            "slug",
+            "department",
+            "location",
+            "employment_type",
+            "description",
+            "requirements",
+            "responsibilities",
+            "deadline",
+            "created_at",
+        ]
+
+        read_only_fields = fields
+
+
+class JobAdminSerializer(JobSerializer):
+
+    class Meta(JobSerializer.Meta):
+
+        fields = [
+            *JobSerializer.Meta.fields,
+            "is_published",
+            "updated_at",
+        ]
+
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+        ]
+
+
+class JobApplicationSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = JobApplication
+
+        fields = [
+            "id",
+            "job",
+            "full_name",
+            "email",
+            "phone",
+            "cover_letter",
+            "cv",
+            "created_at",
+        ]
+
+        read_only_fields = [
+            "id",
+            "created_at",
+        ]
+
+        extra_kwargs = {
+            "cv": {
+                "write_only": True,
+            }
+        }
+
+    def validate_job(self, job):
+
+        if not job.is_published:
+
+            raise serializers.ValidationError(
+                "This job is not published."
+            )
+
+        elif job.deadline < timezone.localdate():
+
+            raise serializers.ValidationError(
+                "The application deadline has passed."
+            )
+
+        return job
+
+    @transaction.atomic
+    def create(self, validated_data):
+
+        try:
+
+            job = Job.objects.select_for_update().get(
+                pk=validated_data["job"].pk
+            )
+
+        except Job.DoesNotExist as exc:
+
+            raise serializers.ValidationError(
+                {"job": "This job no longer exists."}
+            ) from exc
+
+        validated_data["job"] = self.validate_job(job)
+
+        return super().create(validated_data)
+
+
+class JobApplicationAdminSerializer(
+    serializers.ModelSerializer
+):
+
+    has_cv = serializers.SerializerMethodField()
+
+    class Meta:
+        model = JobApplication
+
+        fields = [
+            "id",
+            "job",
+            "full_name",
+            "email",
+            "phone",
+            "cover_letter",
+            "cv",
+            "has_cv",
+            "status",
+            "created_at",
+            "updated_at",
+        ]
+
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+            "has_cv",
+        ]
+
+        extra_kwargs = {
+            "cv": {
+                "write_only": True,
+            }
+        }
+
+    def get_has_cv(self, obj) -> bool:
+
+        return bool(obj.cv)
