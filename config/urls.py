@@ -57,8 +57,13 @@ path(
     include("apps.testimonials.urls"),
 ),
 
+#Gallery APIs
+path(
+    "api/v1/",
+    include("apps.gallery.urls"),
+),
 
-#
+
     # OpenAPI schema
     path(
         "api/schema/",
