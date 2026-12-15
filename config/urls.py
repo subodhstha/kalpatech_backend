@@ -48,8 +48,17 @@ urlpatterns = [
    path(
     "api/v1/",
     include("apps.team.urls"),
+), 
+
+#Testimonials APIs
+
+path(
+    "api/v1/",
+    include("apps.testimonials.urls"),
 ),
 
+
+#
     # OpenAPI schema
     path(
         "api/schema/",
