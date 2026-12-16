@@ -63,6 +63,14 @@ path(
     include("apps.gallery.urls"),
 ),
 
+#Accounts APIs
+path(
+    "api/v1/",
+    include("apps.accounts.urls"),
+),
+
+#
+
 
     # OpenAPI schema
     path(
