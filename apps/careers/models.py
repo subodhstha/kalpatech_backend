@@ -1,3 +1,93 @@
 from django.db import models
 
-# Create your models here.
+from shared.models import BaseModel, PublishableModel
+
+from shared.content_validators import validate_cv
+
+from shared.private_storage import (
+    private_cv_storage,
+    cv_upload_path,
+)
+
+
+class Job(PublishableModel):
+
+    title = models.CharField(max_length=255)
+
+    slug = models.SlugField(
+        max_length=255,
+        unique=True,
+    )
+
+    department = models.CharField(max_length=150)
+
+    location = models.CharField(max_length=150)
+
+    employment_type = models.CharField(max_length=100)
+
+    description = models.TextField()
+
+    requirements = models.TextField()
+
+    responsibilities = models.TextField()
+
+    deadline = models.DateField()
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.title
+
+
+class JobApplication(BaseModel):
+
+    class Status(models.TextChoices):
+
+        NEW = "new", "New"
+
+        REVIEWING = "reviewing", "Reviewing"
+
+        SHORTLISTED = "shortlisted", "Shortlisted"
+
+        REJECTED = "rejected", "Rejected"
+
+        HIRED = "hired", "Hired"
+
+    job = models.ForeignKey(
+        Job,
+        on_delete=models.PROTECT,
+        related_name="applications",
+    )
+
+    full_name = models.CharField(max_length=150)
+
+    email = models.EmailField()
+
+    phone = models.CharField(
+        max_length=20,
+        blank=True,
+    )
+
+    cover_letter = models.TextField(
+        blank=True,
+        max_length=10000,
+    )
+
+    cv = models.FileField(
+        storage=private_cv_storage,
+        upload_to=cv_upload_path,
+        validators=[validate_cv],
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.NEW,
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.full_name} - {self.job}"

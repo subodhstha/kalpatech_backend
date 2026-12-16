@@ -1,0 +1,41 @@
+from rest_framework import serializers
+
+from .models import Project
+
+
+class ProjectSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Project
+
+        fields = [
+            "id",
+            "service",
+            "title",
+            "slug",
+            "description",
+            "client_name",
+            "image",
+            "completion_date",
+            "project_url",
+            "created_at",
+        ]
+
+        read_only_fields = fields
+
+
+class ProjectAdminSerializer(ProjectSerializer):
+
+    class Meta(ProjectSerializer.Meta):
+
+        fields = [
+            *ProjectSerializer.Meta.fields,
+            "is_published",
+            "updated_at",
+        ]
+
+        read_only_fields = [
+            "id",
+            "created_at",
+            "updated_at",
+        ]
