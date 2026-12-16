@@ -12,57 +12,23 @@ from drf_spectacular.views import (
 
 urlpatterns = [
 
-    path("admin/", admin.site.urls),
+    # Django Admin
+    path(
+        "admin/",
+        admin.site.urls,
+    ),
 
-    # Inquiry APIs
+    # Existing Inquiry APIs
     path(
         "api/v1/",
         include("apps.inquiries.urls"),
     ),
 
-    # Blog APIs
+    # All other application APIs
     path(
         "api/v1/",
-        include("apps.blogs.urls"),
-    
+        include("config.content_urls"),
     ),
-# Services APIs
-    path(
-        "api/v1/",
-        include("apps.services.urls"),
-    ),
-    
-# Projects APIs
-    path(
-        "api/v1/",
-        include("apps.projects.urls"),
-    ),
-
-# Careers APIs
-    path(
-        "api/v1/",
-        include("apps.careers.urls"),
-    ),
-    
-# Team APIs
-   path(
-    "api/v1/",
-    include("apps.team.urls"),
-), 
-
-#Testimonials APIs
-
-path(
-    "api/v1/",
-    include("apps.testimonials.urls"),
-),
-
-#Gallery APIs
-path(
-    "api/v1/",
-    include("apps.gallery.urls"),
-),
-
 
     # OpenAPI schema
     path(
@@ -71,7 +37,7 @@ path(
         name="schema",
     ),
 
-    # Swagger documentation
+    # Swagger API Documentation
     path(
         "api/docs/",
         SpectacularSwaggerView.as_view(
@@ -80,7 +46,7 @@ path(
         name="swagger-ui",
     ),
 
-    # API authentication
+    # Django REST Framework Authentication
     path(
         "api-auth/",
         include("rest_framework.urls"),
