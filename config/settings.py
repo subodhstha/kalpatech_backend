@@ -191,3 +191,49 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+UNFOLD = {
+    "SITE_TITLE": "Kalpa Tech Admin",
+    "SITE_HEADER": "Kalpa Tech",
+    "SITE_SYMBOL": "dashboard",
+    "SHOW_HISTORY": True,
+    "SHOW_VIEW_ON_SITE": False,
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": True,
+        "navigation": [
+            {
+                "title": "Overview",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Dashboard",
+                        "icon": "dashboard",
+                        "link": "/admin/",
+                    },
+                    {
+                        "title": "API Docs (Swagger)",
+                        "icon": "api",
+                        "link": "/api/docs/",
+                    },
+                ],
+            },
+            {
+                "title": "System & Security",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Audit Logs",
+                        "icon": "history",
+                        "link": "/admin/audit/auditlog/",
+                    },
+                    {
+                        "title": "Users",
+                        "icon": "group",
+                        "link": "/admin/auth/user/",
+                    },
+                ],
+            },
+        ],
+    },
+}
