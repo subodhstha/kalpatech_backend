@@ -1,4 +1,5 @@
 from django.db.models import ProtectedError
+from django.db import transaction
 
 from rest_framework import filters, status
 from rest_framework.permissions import (
@@ -12,6 +13,8 @@ from rest_framework.viewsets import (
     ReadOnlyModelViewSet,
 )
 from rest_framework.pagination import PageNumberPagination
+
+from apps.audit.services import record_admin_action
 
 
 class ContentPagination(PageNumberPagination):
@@ -51,6 +54,38 @@ class AdminCRUDViewSet(ModelViewSet):
 
     ordering_fields = ["id"]
     ordering = ["-id"]
+
+    @transaction.atomic
+    def perform_create(self, serializer):
+        instance = serializer.save()
+        record_admin_action(
+            request=self.request,
+            action="create",
+            instance=instance,
+            changed_fields=serializer.validated_data.keys(),
+        )
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        instance = serializer.save()
+        record_admin_action(
+            request=self.request,
+            action="update",
+            instance=instance,
+            changed_fields=serializer.validated_data.keys(),
+        )
+
+    @transaction.atomic
+    def perform_destroy(self, instance):
+        object_id = instance.pk
+        model_label = instance._meta.label_lower
+        instance.delete()
+        record_admin_action(
+            request=self.request,
+            action="delete",
+            model_label=model_label,
+            object_id=object_id,
+        )
 
     def destroy(self, request, *args, **kwargs):
 
