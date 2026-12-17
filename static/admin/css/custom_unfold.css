@@ -1,0 +1,55 @@
+/* Crisp borders and spacing for all form inputs, textareas, and selects */
+form input[type="text"],
+form input[type="email"],
+form input[type="url"],
+form input[type="number"],
+form input[type="password"],
+form input[type="date"],
+form input[type="datetime-local"],
+form textarea,
+form select {
+    border: 1.5px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    padding: 0.55rem 0.75rem !important;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dark form input[type="text"],
+.dark form input[type="email"],
+.dark form input[type="url"],
+.dark form input[type="number"],
+.dark form input[type="password"],
+.dark form input[type="date"],
+.dark form input[type="datetime-local"],
+.dark form textarea,
+.dark form select {
+    border-color: #475569 !important;
+}
+
+form input:focus,
+form textarea:focus,
+form select:focus {
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+    outline: none !important;
+}
+
+/* Clear card boxes for fieldsets */
+fieldset.module {
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 10px !important;
+    padding: 1.25rem !important;
+    margin-bottom: 1.25rem !important;
+    background-color: #ffffff;
+}
+
+.dark fieldset.module {
+    border-color: #334155 !important;
+    background-color: #0f172a;
+}
+
+/* Clearer field labels */
+form .form-row label {
+    font-weight: 600 !important;
+    margin-bottom: 0.35rem !important;
+}

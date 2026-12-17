@@ -1,0 +1,37 @@
+{% load i18n admin_urls %}
+<div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-base-200 bg-white px-5 py-4 shadow-xs dark:border-base-800 dark:bg-base-900">
+    <div class="flex flex-wrap items-center gap-3">
+        {% if show_save %}
+            <button type="submit" name="_save"
+                    class="inline-flex items-center gap-2 rounded-md bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-primary-700 cursor-pointer">
+                <span class="material-symbols-outlined text-lg">save</span>
+                <span>{% if change %}{% trans "Update & Save" %}{% else %}{% trans "Create & Save" %}{% endif %}</span>
+            </button>
+        {% endif %}
+
+        {% if show_save_and_add_another %}
+            <button type="submit" name="_addanother"
+                    class="inline-flex items-center gap-2 rounded-md border border-base-300 bg-white px-4 py-2.5 text-sm font-medium text-base-700 transition hover:bg-base-50 dark:border-base-700 dark:bg-base-800 dark:text-base-200 dark:hover:bg-base-700 cursor-pointer">
+                <span class="material-symbols-outlined text-lg">add_circle</span>
+                <span>{% trans "Save & Add Another" %}</span>
+            </button>
+        {% endif %}
+
+        {% if show_save_and_continue %}
+            <button type="submit" name="_continue"
+                    class="inline-flex items-center gap-2 rounded-md border border-base-300 bg-white px-4 py-2.5 text-sm font-medium text-base-700 transition hover:bg-base-50 dark:border-base-700 dark:bg-base-800 dark:text-base-200 dark:hover:bg-base-700 cursor-pointer">
+                <span class="material-symbols-outlined text-lg">edit</span>
+                <span>{% trans "Save & Continue Editing" %}</span>
+            </button>
+        {% endif %}
+    </div>
+
+    {% if show_delete_link and original %}
+        {% url opts|admin_urlname:'delete' original.pk|admin_urlquote as delete_url %}
+        <a href="{% add_preserved_filters delete_url %}"
+           class="inline-flex items-center gap-2 rounded-md bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-red-700">
+            <span class="material-symbols-outlined text-lg">delete</span>
+            <span>{% trans "Delete" %}</span>
+        </a>
+    {% endif %}
+</div>

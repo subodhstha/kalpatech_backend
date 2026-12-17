@@ -43,7 +43,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / "templates"],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -193,46 +193,136 @@ MEDIA_ROOT = BASE_DIR / "media"
 
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STATICFILES_DIRS = [BASE_DIR / "static"]
 
 UNFOLD = {
-    "SITE_TITLE": "Kalpa Tech Admin",
+    "SITE_TITLE": "Kalpa Tech Control Panel",
     "SITE_HEADER": "Kalpa Tech",
+    "SITE_SUBHEADER": "Website & Business Management",
     "SITE_SYMBOL": "dashboard",
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": False,
+    "BORDER_RADIUS": "8px",
+    "STYLES": [
+        lambda request: "/static/admin/css/custom_unfold.css",
+    ],
+    "COLORS": {
+        "primary": {
+            "50": "239 246 255",
+            "100": "219 234 254",
+            "200": "191 219 254",
+            "300": "147 197 253",
+            "400": "96 165 250",
+            "500": "59 130 246",
+            "600": "37 99 235",
+            "700": "29 78 216",
+            "800": "30 64 175",
+            "900": "30 58 138",
+            "950": "23 37 84",
+        },
+    },
+    "DASHBOARD_CALLBACK": "config.dashboard.dashboard_callback",
     "SIDEBAR": {
         "show_search": True,
-        "show_all_applications": True,
+        "show_all_applications": False,
         "navigation": [
             {
-                "title": "Overview",
-                "separator": True,
+                "title": "Home",
+                "separator": False,
                 "items": [
                     {
                         "title": "Dashboard",
                         "icon": "dashboard",
                         "link": "/admin/",
                     },
+                ],
+            },
+            {
+                "title": "Customer Inquiries",
+                "separator": True,
+                "items": [
                     {
-                        "title": "API Docs (Swagger)",
-                        "icon": "api",
-                        "link": "/api/docs/",
+                        "title": "All Inquiries",
+                        "icon": "mail",
+                        "link": "/admin/inquiries/inquiry/",
                     },
                 ],
             },
             {
-                "title": "System & Security",
+                "title": "Website Content",
                 "separator": True,
                 "items": [
                     {
-                        "title": "Audit Logs",
-                        "icon": "history",
-                        "link": "/admin/audit/auditlog/",
+                        "title": "Service Categories",
+                        "icon": "category",
+                        "link": "/admin/services/servicecategory/",
                     },
                     {
-                        "title": "Users",
+                        "title": "Services",
+                        "icon": "design_services",
+                        "link": "/admin/services/service/",
+                    },
+                    {
+                        "title": "Projects & Portfolio",
+                        "icon": "work",
+                        "link": "/admin/projects/project/",
+                    },
+                    {
+                        "title": "Blog Categories",
+                        "icon": "label",
+                        "link": "/admin/blogs/blogcategory/",
+                    },
+                    {
+                        "title": "Blog Posts",
+                        "icon": "article",
+                        "link": "/admin/blogs/blog/",
+                    },
+                    {
+                        "title": "Photo Gallery",
+                        "icon": "photo_library",
+                        "link": "/admin/gallery/galleryimage/",
+                    },
+                    {
+                        "title": "Client Testimonials",
+                        "icon": "format_quote",
+                        "link": "/admin/testimonials/testimonial/",
+                    },
+                ],
+            },
+            {
+                "title": "Company & Hiring",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Team Members",
+                        "icon": "badge",
+                        "link": "/admin/team/teammember/",
+                    },
+                    {
+                        "title": "Job Openings",
+                        "icon": "business_center",
+                        "link": "/admin/careers/job/",
+                    },
+                    {
+                        "title": "Job Applications",
+                        "icon": "assignment_ind",
+                        "link": "/admin/careers/jobapplication/",
+                    },
+                ],
+            },
+            {
+                "title": "Settings & Activity",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Staff Accounts",
                         "icon": "group",
                         "link": "/admin/auth/user/",
+                    },
+                    {
+                        "title": "Activity History",
+                        "icon": "history",
+                        "link": "/admin/audit/auditlog/",
                     },
                 ],
             },

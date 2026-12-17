@@ -1,10 +1,13 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin
+
+from config.admin_mixins import PlaceholderAdminMixin
 
 from .models import Project
 
 
 @admin.register(Project)
-class ProjectAdmin(admin.ModelAdmin):
+class ProjectAdmin(PlaceholderAdminMixin, ModelAdmin):
 
     list_display = (
         "title",
@@ -32,4 +35,26 @@ class ProjectAdmin(admin.ModelAdmin):
     readonly_fields = (
         "created_at",
         "updated_at",
+    )
+
+    fieldsets = (
+        (
+            "Project Overview",
+            {
+                "description": "Title, client name, and related service.",
+                "fields": ("title", "slug", "client_name", "service", "completion_date"),
+            },
+        ),
+        (
+            "Details & Media",
+            {
+                "fields": ("description", "image"),
+            },
+        ),
+        (
+            "Visibility",
+            {
+                "fields": ("is_published", "created_at", "updated_at"),
+            },
+        ),
     )

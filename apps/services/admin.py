@@ -1,10 +1,13 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin
+
+from config.admin_mixins import PlaceholderAdminMixin
 
 from .models import Service, ServiceCategory
 
 
 @admin.register(ServiceCategory)
-class ServiceCategoryAdmin(admin.ModelAdmin):
+class ServiceCategoryAdmin(PlaceholderAdminMixin, ModelAdmin):
 
     list_display = (
         "id",
@@ -18,7 +21,7 @@ class ServiceCategoryAdmin(admin.ModelAdmin):
 
 
 @admin.register(Service)
-class ServiceAdmin(admin.ModelAdmin):
+class ServiceAdmin(PlaceholderAdminMixin, ModelAdmin):
 
     list_display = (
         "title",
@@ -45,4 +48,26 @@ class ServiceAdmin(admin.ModelAdmin):
     readonly_fields = (
         "created_at",
         "updated_at",
+    )
+
+    fieldsets = (
+        (
+            "Service Information",
+            {
+                "description": "Basic details about the service offered.",
+                "fields": ("title", "slug", "category", "display_order"),
+            },
+        ),
+        (
+            "Description & Image",
+            {
+                "fields": ("description", "image"),
+            },
+        ),
+        (
+            "Visibility",
+            {
+                "fields": ("is_published", "created_at", "updated_at"),
+            },
+        ),
     )

@@ -1,10 +1,13 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin
+
+from config.admin_mixins import PlaceholderAdminMixin
 
 from .models import GalleryImage
 
 
 @admin.register(GalleryImage)
-class GalleryImageAdmin(admin.ModelAdmin):
+class GalleryImageAdmin(PlaceholderAdminMixin, ModelAdmin):
 
     list_display = (
         "title",
@@ -26,4 +29,19 @@ class GalleryImageAdmin(admin.ModelAdmin):
     readonly_fields = (
         "created_at",
         "updated_at",
+    )
+
+    fieldsets = (
+        (
+            "Photo Details",
+            {
+                "fields": ("title", "image", "alt_text", "display_order"),
+            },
+        ),
+        (
+            "Description & Visibility",
+            {
+                "fields": ("description", "is_published", "created_at", "updated_at"),
+            },
+        ),
     )
