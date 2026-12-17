@@ -36,3 +36,7 @@ htmlcov/
 *.swo
 .DS_Store
 Thumbs.db
+
+*private_uploads/*
+private_uploads/*
+*private_uploads/
