@@ -1,10 +1,12 @@
 from django.contrib import admin
 
+from apps.audit.mixins import AuditLogAdminMixin
+
 from .models import Blog, BlogCategory
 
 
 @admin.register(BlogCategory)
-class BlogCategoryAdmin(admin.ModelAdmin):
+class BlogCategoryAdmin(AuditLogAdminMixin, admin.ModelAdmin):
 
     list_display = (
         "id",
@@ -18,7 +20,7 @@ class BlogCategoryAdmin(admin.ModelAdmin):
 
 
 @admin.register(Blog)
-class BlogAdmin(admin.ModelAdmin):
+class BlogAdmin(AuditLogAdminMixin, admin.ModelAdmin):
 
     list_display = (
         "title",
