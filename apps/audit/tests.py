@@ -85,3 +85,55 @@ class AuditLogAPITest(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(AuditLog.objects.count(), 0)
+
+    def test_audit_list_filters_by_action_and_model_label(self):
+        AuditLog.objects.create(
+            actor=self.admin,
+            action=AuditLog.Action.CREATE,
+            model_label="blogs.blog",
+            object_id="1",
+        )
+        AuditLog.objects.create(
+            actor=self.admin,
+            action=AuditLog.Action.DELETE,
+            model_label="projects.project",
+            object_id="2",
+        )
+
+        response = self.client.get(
+            f"{self.audit_url}?action=delete&model_label=projects.project"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(response.data["results"]), 1)
+        self.assertEqual(response.data["results"][0]["object_id"], "2")
+
+    def test_audit_records_x_forwarded_for_ip(self):
+        response = self.client.post(
+            self.accounts_url,
+            {
+                "username": "ip-user",
+                "email": "ip@example.com",
+                "password": "AnotherStrongPassword123!",
+            },
+            format="json",
+            HTTP_X_FORWARDED_FOR="203.0.113.10, 10.0.0.1",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        log = AuditLog.objects.latest("id")
+        self.assertEqual(log.ip_address, "203.0.113.10")
+
+    def test_audit_endpoint_is_read_only(self):
+        response = self.client.post(self.audit_url, {}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+
+    def test_audit_list_rejects_non_admin_user(self):
+        regular_user = get_user_model().objects.create_user(
+            username="regular-user",
+            email="regular@example.com",
+            password="StrongPassword123!",
+        )
+        self.client.force_authenticate(user=regular_user)
+
+        response = self.client.get(self.audit_url)
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
