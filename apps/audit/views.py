@@ -1,6 +1,18 @@
+from django.contrib.auth import get_user_model
 from rest_framework import filters
 from rest_framework.permissions import IsAdminUser
+from rest_framework.response import Response
+from rest_framework.views import APIView
 from rest_framework.viewsets import ReadOnlyModelViewSet
+
+from apps.blogs.models import Blog
+from apps.careers.models import Job, JobApplication
+from apps.gallery.models import GalleryImage
+from apps.inquiries.models import Inquiry
+from apps.projects.models import Project
+from apps.services.models import Service
+from apps.team.models import TeamMember
+from apps.testimonials.models import Testimonial
 
 from shared.content_api import ContentPagination
 
@@ -47,3 +59,33 @@ class AuditLogViewSet(ReadOnlyModelViewSet):
             queryset = queryset.filter(created_at__date__lte=date_to)
 
         return queryset
+
+
+class AdminDashboardView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def get(self, request):
+        User = get_user_model()
+        recent_logs = AuditLog.objects.select_related("actor").order_by(
+            "-created_at", "-id"
+        )[:10]
+
+        return Response(
+            {
+                "counts": {
+                    "users": User.objects.count(),
+                    "blogs": Blog.objects.count(),
+                    "jobs": Job.objects.count(),
+                    "job_applications": JobApplication.objects.count(),
+                    "inquiries": Inquiry.objects.count(),
+                    "projects": Project.objects.count(),
+                    "services": Service.objects.count(),
+                    "team": TeamMember.objects.count(),
+                    "testimonials": Testimonial.objects.count(),
+                    "gallery": GalleryImage.objects.count(),
+                },
+                "recent_audit_logs": AuditLogSerializer(
+                    recent_logs, many=True
+                ).data,
+            }
+        )

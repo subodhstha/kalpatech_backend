@@ -137,3 +137,26 @@ class AuditLogAPITest(APITestCase):
 
         response = self.client.get(self.audit_url)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_admin_dashboard_returns_counts_and_recent_logs(self):
+        AuditLog.objects.create(
+            actor=self.admin,
+            action=AuditLog.Action.CREATE,
+            model_label="blogs.blog",
+            object_id="1",
+        )
+
+        response = self.client.get("/api/v1/admin/dashboard/")
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("counts", response.data)
+        self.assertIn("recent_audit_logs", response.data)
+        self.assertEqual(response.data["counts"]["users"], 1)
+        self.assertEqual(len(response.data["recent_audit_logs"]), 1)
+
+    def test_admin_dashboard_rejects_anonymous(self):
+        self.client.force_authenticate(user=None)
+        response = self.client.get("/api/v1/admin/dashboard/")
+        self.assertIn(
+            response.status_code,
+            [status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN],
+        )

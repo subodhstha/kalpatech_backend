@@ -1,6 +1,7 @@
+from django.urls import path
 from rest_framework.routers import SimpleRouter
 
-from .views import AuditLogViewSet
+from .views import AdminDashboardView, AuditLogViewSet
 
 
 router = SimpleRouter()
@@ -10,4 +11,11 @@ router.register(
     basename="audit-logs",
 )
 
-urlpatterns = router.urls
+urlpatterns = [
+    path(
+        "admin/dashboard/",
+        AdminDashboardView.as_view(),
+        name="admin-dashboard",
+    ),
+    *router.urls,
+]

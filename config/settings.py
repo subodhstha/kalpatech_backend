@@ -122,6 +122,9 @@ MAILERS = {
     },
 }
 INSTALLED_APPS = [
+    # Unfold Admin UI (must be before django.contrib.admin)
+    "unfold",
+
     # Django default applications
     "django.contrib.admin",
     "django.contrib.auth",

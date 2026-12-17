@@ -1,7 +1,9 @@
+from django.db import transaction
+
 from rest_framework.generics import (
     CreateAPIView,
     ListAPIView,
-    RetrieveAPIView,
+    RetrieveUpdateDestroyAPIView,
 )
 
 from rest_framework.permissions import (
@@ -11,6 +13,7 @@ from rest_framework.permissions import (
 
 from rest_framework import filters
 
+from apps.audit.services import record_admin_action
 from shared.pagination import StandardPagination
 
 from .models import Inquiry
@@ -80,11 +83,33 @@ class InquiryListView(ListAPIView):
         return queryset
 
 
-# GET API - Retrieve a specific inquiry
-class InquiryDetailView(RetrieveAPIView):
+# GET / PATCH / PUT / DELETE API - Manage a specific inquiry
+class InquiryDetailView(RetrieveUpdateDestroyAPIView):
 
     queryset = Inquiry.objects.all()
 
     serializer_class = InquiryAdminSerializer
 
     permission_classes = [IsAdminUser]
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        instance = serializer.save()
+        record_admin_action(
+            request=self.request,
+            action="update",
+            instance=instance,
+            changed_fields=serializer.validated_data.keys(),
+        )
+
+    @transaction.atomic
+    def perform_destroy(self, instance):
+        object_id = instance.pk
+        model_label = instance._meta.label_lower
+        instance.delete()
+        record_admin_action(
+            request=self.request,
+            action="delete",
+            model_label=model_label,
+            object_id=object_id,
+        )
