@@ -15,6 +15,7 @@ class AuditLog(models.Model):
         blank=True,
         related_name="admin_audit_logs",
     )
+    actor_email = models.EmailField(blank=True, default="")
     action = models.CharField(
         max_length=10,
         choices=Action.choices,
@@ -22,7 +23,12 @@ class AuditLog(models.Model):
     model_label = models.CharField(max_length=100)
     object_id = models.CharField(max_length=255)
     changed_fields = models.JSONField(default=list, blank=True)
+    changes = models.JSONField(default=dict, blank=True)
     ip_address = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.TextField(blank=True, default="")
+    request_id = models.UUIDField(null=True, blank=True, db_index=True)
+    request_method = models.CharField(max_length=10, blank=True, default="")
+    request_path = models.CharField(max_length=500, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:

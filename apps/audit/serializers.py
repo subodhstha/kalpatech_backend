@@ -16,11 +16,17 @@ class AuditLogSerializer(serializers.ModelSerializer):
             "id",
             "actor",
             "actor_username",
+            "actor_email",
             "action",
             "model_label",
             "object_id",
             "changed_fields",
+            "changes",
             "ip_address",
+            "user_agent",
+            "request_id",
+            "request_method",
+            "request_path",
             "created_at",
         ]
         read_only_fields = fields
