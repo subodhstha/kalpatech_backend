@@ -1,4 +1,4 @@
-/* Crisp borders and spacing for all form inputs, textareas, and selects */
+/* Crisp borders and spacing for all form inputs, textareas, and selects
 form input[type="text"],
 form input[type="email"],
 form input[type="url"],
@@ -74,7 +74,7 @@ form select:focus {
     outline: 2px solid transparent !important;
 }
 
-/* Clear card boxes for fieldsets */
+Clear card boxes for fieldsets
 fieldset.module {
     border: 1px solid #e2e8f0 !important;
     border-radius: 10px !important;
@@ -88,8 +88,264 @@ fieldset.module {
     background-color: #0f172a;
 }
 
-/* Clearer field labels */
+Clearer field labels
 form .form-row label {
     font-weight: 600 !important;
     margin-bottom: 0.35rem !important;
+} 
+*/
+
+/* =========================================================
+   1. THEME VARIABLES
+   ========================================================= */
+:root {
+    --field-bg: #ffffff;
+    --field-text: #0f172a;
+    --field-border: #64748b;
+    --field-border-hover: #334155;
+    --field-placeholder: #64748b;
+    --field-disabled-bg: #e2e8f0;
+    --field-disabled-text: #475569;
+    --focus: #2563eb;
+    --focus-ring: rgba(37, 99, 235, 0.55);
+    --card-bg: #f8fafc;
+    --card-border: #94a3b8;
+    --label: #0f172a;
+    --help: #475569;
+    --error: #b91c1c;
+    --error-bg: #fef2f2;
+    --row-selected-bg: #dbeafe;
+    --row-selected-text: #0f172a;
+    --row-hover-bg: #eff6ff;
+}
+
+.dark {
+    color-scheme: dark;
+    --field-bg: #0f172a;
+    --field-text: #f1f5f9;
+    --field-border: #64748b;
+    --field-border-hover: #94a3b8;
+    --field-placeholder: #94a3b8;
+    --field-disabled-bg: #1e293b;
+    --field-disabled-text: #94a3b8;
+    --focus: #60a5fa;
+    --focus-ring: rgba(96, 165, 250, 0.6);
+    --card-bg: #1e293b;
+    --card-border: #475569;
+    --label: #f1f5f9;
+    --help: #cbd5e1;
+    --error: #fca5a5;
+    --error-bg: #450a0a;
+    --row-selected-bg: #1e3a8a;
+    --row-selected-text: #f8fafc;
+    --row-hover-bg: #1e293b;
+}
+
+/* =========================================================
+   2. INPUTS, TEXTAREAS, SELECTS
+   ========================================================= */
+form :is(
+    input[type="text"], input[type="email"], input[type="url"],
+    input[type="number"], input[type="password"], input[type="search"],
+    input[type="tel"], input[type="date"], input[type="time"],
+    input[type="datetime-local"], textarea, select
+) {
+    background-color: var(--field-bg) !important;
+    color: var(--field-text) !important;
+    border: 1.5px solid var(--field-border) !important;
+    border-radius: 8px !important;
+    padding: 0.55rem 0.75rem !important;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+form textarea {
+    min-height: 6rem;
+}
+
+form :is(input, textarea)::placeholder {
+    color: var(--field-placeholder);
+    opacity: 1;
+}
+
+form :is(input, textarea, select):hover:not(:focus):not(:disabled) {
+    border-color: var(--field-border-hover) !important;
+}
+
+form :is(input, textarea, select):focus {
+    border-color: var(--focus) !important;
+    box-shadow: 0 0 0 3px var(--focus-ring) !important;
+    outline: 2px solid transparent !important;
+}
+
+form :is(input, textarea, select):is(:disabled, [readonly]) {
+    background-color: var(--field-disabled-bg) !important;
+    color: var(--field-disabled-text) !important;
+    cursor: not-allowed;
+}
+
+/* =========================================================
+   3. SELECT DROPDOWNS + POPUP OPTIONS (hard-coded, always readable)
+   ========================================================= */
+
+/* Light mode */
+html select,
+html .actions select,
+html #changelist .actions select {
+    color-scheme: light;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border: 1.5px solid #64748b !important;
+}
+
+html select option,
+html select optgroup,
+html .actions select option {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+}
+
+html select option:checked,
+html select option:hover,
+html select option:focus {
+    background-color: #2563eb !important;
+    color: #ffffff !important;
+}
+
+html select option:disabled {
+    color: #64748b !important;
+}
+
+/* Dark mode */
+html.dark select,
+html.dark .actions select,
+html.dark #changelist .actions select,
+.dark select,
+.dark .actions select {
+    color-scheme: dark;
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+    border: 1.5px solid #94a3b8 !important;
+}
+
+html.dark select option,
+html.dark select optgroup,
+html.dark .actions select option,
+.dark select option,
+.dark .actions select option {
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+}
+
+html.dark select option:checked,
+html.dark select option:hover,
+html.dark select option:focus,
+.dark select option:checked,
+.dark select option:hover,
+.dark select option:focus {
+    background-color: #3b82f6 !important;
+    color: #ffffff !important;
+}
+
+html.dark select option:disabled,
+.dark select option:disabled {
+    color: #94a3b8 !important;
+}
+
+/* Multi-select boxes */
+select[multiple] option:checked {
+    background: #2563eb linear-gradient(0deg, #2563eb, #2563eb) !important;
+    color: #ffffff !important;
+}
+.dark select[multiple] option:checked {
+    background: #3b82f6 linear-gradient(0deg, #3b82f6, #3b82f6) !important;
+}
+
+/* =========================================================
+   4. VALIDATION ERRORS
+   ========================================================= */
+form .form-row.errors :is(input, textarea, select),
+form :is(input, textarea, select)[aria-invalid="true"] {
+    border-color: var(--error) !important;
+}
+
+form .errorlist {
+    color: var(--error);
+    background-color: var(--error-bg);
+    border-radius: 6px;
+    padding: 0.35rem 0.6rem;
+    margin: 0 0 0.4rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    list-style: none;
+}
+
+/* =========================================================
+   5. FIELDSET CARDS
+   ========================================================= */
+fieldset.module {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border) !important;
+    border-radius: 10px !important;
+    padding: 1.25rem !important;
+    margin-bottom: 1.25rem !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+/* =========================================================
+   6. LABELS + HELP TEXT
+   ========================================================= */
+form .form-row label {
+    color: var(--label);
+    font-size: 0.9rem;
+    font-weight: 600 !important;
+    margin-bottom: 0.35rem !important;
+}
+
+form .form-row .help {
+    color: var(--help);
+    font-size: 0.85rem;
+    margin-top: 0.3rem;
+}
+
+/* =========================================================
+   7. LIST PAGES: SELECTED ROWS + ACTION BAR
+   ========================================================= */
+#changelist table tbody tr.selected,
+#changelist table tbody tr.selected td,
+#changelist table tbody tr.selected th {
+    background-color: var(--row-selected-bg) !important;
+    color: var(--row-selected-text) !important;
+}
+
+#changelist table tbody tr.selected a {
+    color: var(--row-selected-text) !important;
+    text-decoration: underline;
+}
+
+#changelist table tbody tr.selected:hover td,
+#changelist table tbody tr.selected:hover th {
+    background-color: var(--row-selected-bg) !important;
+    color: var(--row-selected-text) !important;
+}
+
+#changelist table tbody tr:not(.selected):hover td,
+#changelist table tbody tr:not(.selected):hover th {
+    background-color: var(--row-hover-bg) !important;
+}
+
+#changelist .actions {
+    background-color: var(--card-bg) !important;
+    color: var(--label) !important;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+}
+
+#changelist .actions label,
+#changelist .actions .action-counter,
+#changelist .actions span.question,
+#changelist .actions span.clear {
+    color: var(--label) !important;
 }
