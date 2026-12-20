@@ -2,6 +2,7 @@ from django.db import models
 
 from shared.models import BaseModel
 from shared.validators import (
+    validate_country_code,
     validate_phone_number,
     validate_message_length,
 )
@@ -21,8 +22,14 @@ class Inquiry(BaseModel):
 
     email = models.EmailField()
 
+    country_code = models.CharField(
+        max_length=5,
+        blank=True,
+        validators=[validate_country_code],
+    )
+
     phone = models.CharField(
-        max_length=20,
+        max_length=10,
         blank=True,
         validators=[validate_phone_number],
     )

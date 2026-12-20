@@ -3,6 +3,7 @@ from django.db import models
 from shared.models import BaseModel, PublishableModel
 
 from shared.content_validators import validate_cv
+from shared.validators import validate_country_code, validate_phone_number
 
 from shared.private_storage import (
     private_cv_storage,
@@ -64,9 +65,16 @@ class JobApplication(BaseModel):
 
     email = models.EmailField()
 
-    phone = models.CharField(
-        max_length=20,
+    country_code = models.CharField(
+        max_length=5,
         blank=True,
+        validators=[validate_country_code],
+    )
+
+    phone = models.CharField(
+        max_length=10,
+        blank=True,
+        validators=[validate_phone_number],
     )
 
     cover_letter = models.TextField(
