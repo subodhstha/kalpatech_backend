@@ -10,11 +10,13 @@ from django.core.exceptions import (
 
 from rest_framework import serializers
 
+from shared.serializers import XSSProtectedSerializerMixin
+
 
 User = get_user_model()
 
 
-class AccountSerializer(serializers.ModelSerializer):
+class AccountSerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer):
 
     password = serializers.CharField(
         write_only=True,

@@ -1,10 +1,13 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin
+
+from config.admin_mixins import PlaceholderAdminMixin
 
 from .models import Job, JobApplication
 
 
 @admin.register(Job)
-class JobAdmin(admin.ModelAdmin):
+class JobAdmin(PlaceholderAdminMixin, ModelAdmin):
 
     list_display = (
         "title",
@@ -35,9 +38,24 @@ class JobAdmin(admin.ModelAdmin):
         "updated_at",
     )
 
+    fieldsets = (
+        (
+            "Job Details",
+            {
+                "fields": ("title", "slug", "department", "location", "employment_type", "deadline"),
+            },
+        ),
+        (
+            "Description & Visibility",
+            {
+                "fields": ("description", "is_published", "created_at", "updated_at"),
+            },
+        ),
+    )
+
 
 @admin.register(JobApplication)
-class JobApplicationAdmin(admin.ModelAdmin):
+class JobApplicationAdmin(PlaceholderAdminMixin, ModelAdmin):
 
     list_display = (
         "full_name",
@@ -60,6 +78,21 @@ class JobApplicationAdmin(admin.ModelAdmin):
     readonly_fields = (
         "created_at",
         "updated_at",
+    )
+
+    fieldsets = (
+        (
+            "Job Details",
+            {
+                "fields": ("title", "slug", "department", "location", "employment_type", "deadline"),
+            },
+        ),
+        (
+            "Description & Visibility",
+            {
+                "fields": ("description", "is_published", "created_at", "updated_at"),
+            },
+        ),
     )
 
     exclude = ("cv",)

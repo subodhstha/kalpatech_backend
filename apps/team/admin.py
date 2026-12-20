@@ -1,10 +1,13 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin
+
+from config.admin_mixins import PlaceholderAdminMixin
 
 from .models import TeamMember
 
 
 @admin.register(TeamMember)
-class TeamMemberAdmin(admin.ModelAdmin):
+class TeamMemberAdmin(PlaceholderAdminMixin, ModelAdmin):
 
     list_display = (
         "name",
@@ -25,4 +28,19 @@ class TeamMemberAdmin(admin.ModelAdmin):
     readonly_fields = (
         "created_at",
         "updated_at",
+    )
+
+    fieldsets = (
+        (
+            "Member Profile",
+            {
+                "fields": ("name", "designation", "display_order"),
+            },
+        ),
+        (
+            "Visibility",
+            {
+                "fields": ("is_published", "created_at", "updated_at"),
+            },
+        ),
     )

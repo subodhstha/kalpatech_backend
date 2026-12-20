@@ -1,4 +1,7 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin
+
+from config.admin_mixins import PlaceholderAdminMixin
 
 from apps.audit.mixins import AuditLogAdminMixin
 
@@ -6,7 +9,7 @@ from .models import Blog, BlogCategory
 
 
 @admin.register(BlogCategory)
-class BlogCategoryAdmin(AuditLogAdminMixin, admin.ModelAdmin):
+class BlogCategoryAdmin(PlaceholderAdminMixin, AuditLogAdminMixin, ModelAdmin):
 
     list_display = (
         "id",
@@ -20,7 +23,7 @@ class BlogCategoryAdmin(AuditLogAdminMixin, admin.ModelAdmin):
 
 
 @admin.register(Blog)
-class BlogAdmin(AuditLogAdminMixin, admin.ModelAdmin):
+class BlogAdmin(PlaceholderAdminMixin, AuditLogAdminMixin, ModelAdmin):
 
     list_display = (
         "title",
@@ -48,4 +51,27 @@ class BlogAdmin(AuditLogAdminMixin, admin.ModelAdmin):
     readonly_fields = (
         "created_at",
         "updated_at",
+    )
+
+    fieldsets = (
+        (
+            "Article Details",
+            {
+                "description": "Main title, category, and author shown on the website.",
+                "fields": ("title", "slug", "category", "author"),
+            },
+        ),
+        (
+            "Content & Media",
+            {
+                "description": "Write the blog post content and upload a cover image.",
+                "fields": ("description", "image"),
+            },
+        ),
+        (
+            "Publishing & Timestamps",
+            {
+                "fields": ("is_published", "created_at", "updated_at"),
+            },
+        ),
     )

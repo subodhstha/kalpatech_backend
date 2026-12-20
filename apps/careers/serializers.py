@@ -3,10 +3,13 @@ from django.utils import timezone
 
 from rest_framework import serializers
 
+from shared.serializers import XSSProtectedSerializerMixin
+from shared.validators import validate_phone_number
+
 from .models import Job, JobApplication
 
 
-class JobSerializer(serializers.ModelSerializer):
+class JobSerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Job
@@ -45,7 +48,7 @@ class JobAdminSerializer(JobSerializer):
         ]
 
 
-class JobApplicationSerializer(serializers.ModelSerializer):
+class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer):
 
     class Meta:
         model = JobApplication
@@ -71,6 +74,20 @@ class JobApplicationSerializer(serializers.ModelSerializer):
                 "write_only": True,
             }
         }
+
+    def validate_phone(self, value):
+        validate_phone_number(value)
+        return value
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        job = attrs.get("job")
+        email = attrs.get("email")
+        if job and email and JobApplication.objects.filter(job=job, email__iexact=email).exists():
+            raise serializers.ValidationError(
+                {"email": "You have already applied for this job."}
+            )
+        return attrs
 
     def validate_job(self, job):
 

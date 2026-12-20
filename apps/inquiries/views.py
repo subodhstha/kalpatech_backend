@@ -12,6 +12,7 @@ from rest_framework.permissions import (
 )
 
 from rest_framework import filters
+from rest_framework.throttling import AnonRateThrottle
 
 from apps.audit.services import record_admin_action
 from shared.pagination import StandardPagination
@@ -24,6 +25,11 @@ from .serializers import (
 )
 
 
+class InquiryThrottle(AnonRateThrottle):
+    scope = "inquiry"
+    rate = "10/hour"
+
+
 # POST API - Create an inquiry
 class InquiryCreateView(CreateAPIView):
 
@@ -32,6 +38,8 @@ class InquiryCreateView(CreateAPIView):
     serializer_class = InquirySerializer
 
     permission_classes = [AllowAny]
+
+    throttle_classes = [InquiryThrottle]
 
 
 # GET API - Retrieve all inquiries

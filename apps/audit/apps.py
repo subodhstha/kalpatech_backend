@@ -6,6 +6,7 @@ class AuditConfig(AppConfig):
     name = "apps.audit"
 
     def ready(self):
+        from . import signals  # noqa: F401
         from auditlog.registry import auditlog
         from django.contrib.auth import get_user_model
 
