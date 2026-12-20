@@ -10,7 +10,6 @@ _XSS_PATTERNS = re.compile(
     re.IGNORECASE,
 )
 
-
 def validate_phone_number(value):
     if not value:
         return
