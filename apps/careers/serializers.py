@@ -4,7 +4,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from shared.serializers import XSSProtectedSerializerMixin
-from shared.validators import validate_phone_number
+from shared.validators import validate_country_code, validate_phone_number
 
 from .models import Job, JobApplication
 
@@ -58,6 +58,7 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
             "job",
             "full_name",
             "email",
+            "country_code",
             "phone",
             "cover_letter",
             "cv",
@@ -75,8 +76,18 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
             }
         }
 
+    def validate_country_code(self, value):
+        try:
+            validate_country_code(value)
+        except Exception as exc:
+            raise serializers.ValidationError(exc.messages if hasattr(exc, "messages") else str(exc)) from exc
+        return value
+
     def validate_phone(self, value):
-        validate_phone_number(value)
+        try:
+            validate_phone_number(value)
+        except Exception as exc:
+            raise serializers.ValidationError(exc.messages if hasattr(exc, "messages") else str(exc)) from exc
         return value
 
     def validate(self, attrs):
@@ -139,6 +150,7 @@ class JobApplicationAdminSerializer(
             "job",
             "full_name",
             "email",
+            "country_code",
             "phone",
             "cover_letter",
             "cv",
