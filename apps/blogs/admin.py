@@ -1,5 +1,6 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
+from unfold.widgets import UnfoldAdminDateWidget
 
 from config.admin_mixins import PlaceholderAdminMixin
 
@@ -52,6 +53,11 @@ class BlogAdmin(PlaceholderAdminMixin, AuditLogAdminMixin, ModelAdmin):
         "created_at",
         "updated_at",
     )
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == "read_time":
+            kwargs["widget"] = UnfoldAdminDateWidget()
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
 
     fieldsets = (
         (
