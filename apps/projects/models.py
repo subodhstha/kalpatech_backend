@@ -23,6 +23,16 @@ class Project(PublishableModel):
 
     description = models.TextField()
 
+    categories = models.JSONField(
+        default=list,
+        blank=True,
+    )
+
+    highlights = models.JSONField(
+        default=list,
+        blank=True,
+    )
+
     client_name = models.CharField(
         max_length=200,
         blank=True,
@@ -32,6 +42,11 @@ class Project(PublishableModel):
         upload_to="projects/",
         blank=True,
         validators=[validate_image_size],
+    )
+
+    image_alt = models.CharField(
+        max_length=255,
+        blank=True,
     )
 
     completion_date = models.DateField(
