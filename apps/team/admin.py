@@ -34,7 +34,14 @@ class TeamMemberAdmin(PlaceholderAdminMixin, ModelAdmin):
         (
             "Member Profile",
             {
-                "fields": ("name", "designation", "display_order"),
+                "fields": (
+                    "name",
+                    "designation",
+                    "biography",
+                    "image",
+                    "linkedin_url",
+                    "display_order",
+                ),
             },
         ),
         (

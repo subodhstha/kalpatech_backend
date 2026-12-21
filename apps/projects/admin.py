@@ -48,7 +48,14 @@ class ProjectAdmin(PlaceholderAdminMixin, ModelAdmin):
         (
             "Details & Media",
             {
-                "fields": ("description", "image"),
+                "fields": (
+                    "description",
+                    "categories",
+                    "highlights",
+                    "project_url",
+                    "image",
+                    "image_alt",
+                ),
             },
         ),
         (

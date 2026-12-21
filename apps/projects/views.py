@@ -39,15 +39,20 @@ class ProjectViewSet(PublicContentViewSet):
 
     def get_queryset(self):
 
-        queryset = super().get_queryset()
-
-        return queryset.filter(
-
+        queryset = super().get_queryset().filter(
             Q(service__isnull=True) |
-
             Q(service__is_published=True)
-
         )
+
+        service_slug = self.request.query_params.get("service")
+        if service_slug:
+            queryset = queryset.filter(service__slug=service_slug)
+
+        category = self.request.query_params.get("category")
+        if category and category != "all":
+            queryset = queryset.filter(categories__contains=[category])
+
+        return queryset
 
 
 class ProjectAdminViewSet(AdminCRUDViewSet):
