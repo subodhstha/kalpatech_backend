@@ -8,6 +8,16 @@ class GalleryImage(PublishableModel):
 
     title = models.CharField(max_length=150)
 
+    slug = models.SlugField(
+        max_length=255,
+        blank=True,
+    )
+
+    album = models.CharField(
+        max_length=150,
+        blank=True,
+    )
+
     description = models.TextField(blank=True)
 
     image = models.ImageField(

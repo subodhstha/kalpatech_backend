@@ -30,6 +30,16 @@ class GalleryImageViewSet(PublicContentViewSet):
 
     ordering = ["display_order", "id"]
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        album = self.request.query_params.get("album")
+        if album:
+            queryset = queryset.filter(album__iexact=album)
+        slug = self.request.query_params.get("slug")
+        if slug:
+            queryset = queryset.filter(slug=slug)
+        return queryset
+
 
 class GalleryImageAdminViewSet(AdminCRUDViewSet):
 
@@ -50,3 +60,13 @@ class GalleryImageAdminViewSet(AdminCRUDViewSet):
     ]
 
     ordering = ["display_order", "id"]
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        album = self.request.query_params.get("album")
+        if album:
+            queryset = queryset.filter(album__iexact=album)
+        slug = self.request.query_params.get("slug")
+        if slug:
+            queryset = queryset.filter(slug=slug)
+        return queryset
