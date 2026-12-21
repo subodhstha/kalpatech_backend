@@ -77,6 +77,75 @@ class JobApplication(BaseModel):
         validators=[validate_phone_number],
     )
 
+    location = models.CharField(
+        max_length=150,
+        blank=True,
+    )
+
+    education_level = models.CharField(
+        max_length=100,
+        blank=True,
+    )
+
+    college = models.CharField(
+        max_length=200,
+        blank=True,
+    )
+
+    field_of_study = models.CharField(
+        max_length=150,
+        blank=True,
+    )
+
+    graduation_year = models.CharField(
+        max_length=4,
+        blank=True,
+    )
+
+    years_of_experience = models.CharField(
+        max_length=50,
+        blank=True,
+    )
+
+    employment_status = models.CharField(
+        max_length=100,
+        blank=True,
+    )
+
+    organization = models.CharField(
+        max_length=200,
+        blank=True,
+    )
+
+    technologies = models.TextField(
+        blank=True,
+    )
+
+    portfolio_url = models.URLField(
+        blank=True,
+    )
+
+    github_url = models.URLField(
+        blank=True,
+    )
+
+    featured_project = models.CharField(
+        max_length=200,
+        blank=True,
+    )
+
+    why_join = models.TextField(
+        blank=True,
+    )
+
+    about_yourself = models.TextField(
+        blank=True,
+    )
+
+    hope_to_learn = models.TextField(
+        blank=True,
+    )
+
     cover_letter = models.TextField(
         blank=True,
         max_length=10000,

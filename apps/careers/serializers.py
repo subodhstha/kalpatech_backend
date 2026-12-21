@@ -1,10 +1,16 @@
+import re
+
 from django.db import transaction
 from django.utils import timezone
 
 from rest_framework import serializers
 
 from shared.serializers import XSSProtectedSerializerMixin
-from shared.validators import validate_country_code, validate_phone_number
+from shared.validators import (
+    validate_country_code,
+    validate_phone_number,
+    validate_safe_url,
+)
 
 from .models import Job, JobApplication
 
@@ -60,6 +66,21 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
             "email",
             "country_code",
             "phone",
+            "location",
+            "education_level",
+            "college",
+            "field_of_study",
+            "graduation_year",
+            "years_of_experience",
+            "employment_status",
+            "organization",
+            "technologies",
+            "portfolio_url",
+            "github_url",
+            "featured_project",
+            "why_join",
+            "about_yourself",
+            "hope_to_learn",
             "cover_letter",
             "cv",
             "created_at",
@@ -88,6 +109,27 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
             validate_phone_number(value)
         except Exception as exc:
             raise serializers.ValidationError(exc.messages if hasattr(exc, "messages") else str(exc)) from exc
+        return value
+
+    def validate_graduation_year(self, value):
+        if value and not re.fullmatch(r"\d{4}", value.strip()):
+            raise serializers.ValidationError("Enter a 4-digit graduation year.")
+        return value.strip()
+
+    def validate_portfolio_url(self, value):
+        if value:
+            try:
+                validate_safe_url(value)
+            except Exception as exc:
+                raise serializers.ValidationError(exc.messages if hasattr(exc, "messages") else str(exc)) from exc
+        return value
+
+    def validate_github_url(self, value):
+        if value:
+            try:
+                validate_safe_url(value)
+            except Exception as exc:
+                raise serializers.ValidationError(exc.messages if hasattr(exc, "messages") else str(exc)) from exc
         return value
 
     def validate(self, attrs):
@@ -152,6 +194,21 @@ class JobApplicationAdminSerializer(
             "email",
             "country_code",
             "phone",
+            "location",
+            "education_level",
+            "college",
+            "field_of_study",
+            "graduation_year",
+            "years_of_experience",
+            "employment_status",
+            "organization",
+            "technologies",
+            "portfolio_url",
+            "github_url",
+            "featured_project",
+            "why_join",
+            "about_yourself",
+            "hope_to_learn",
             "cover_letter",
             "cv",
             "has_cv",
