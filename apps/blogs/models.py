@@ -23,13 +23,38 @@ class Blog(PublishableModel):
 
     title = models.CharField(max_length=255)
 
+    detail_title = models.CharField(
+        max_length=255,
+        blank=True,
+    )
+
+    highlight_word = models.CharField(
+        max_length=100,
+        blank=True,
+    )
+
     slug = models.SlugField(unique=True)
 
     description = models.TextField()
 
     content = models.TextField()
 
+    sections = models.JSONField(
+        default=list,
+        blank=True,
+    )
+
     author = models.CharField(max_length=150)
+
+    author_role = models.CharField(
+        max_length=150,
+        blank=True,
+    )
+
+    read_time = models.CharField(
+        max_length=50,
+        blank=True,
+    )
 
     image = models.ImageField(
         upload_to="blogs/",

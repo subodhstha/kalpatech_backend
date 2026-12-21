@@ -58,14 +58,23 @@ class BlogAdmin(PlaceholderAdminMixin, AuditLogAdminMixin, ModelAdmin):
             "Article Details",
             {
                 "description": "Main title, category, and author shown on the website.",
-                "fields": ("title", "slug", "category", "author"),
+                "fields": (
+                    "title",
+                    "detail_title",
+                    "highlight_word",
+                    "slug",
+                    "category",
+                    "author",
+                    "author_role",
+                    "read_time",
+                ),
             },
         ),
         (
             "Content & Media",
             {
                 "description": "Write the blog post content and upload a cover image.",
-                "fields": ("description", "image"),
+                "fields": ("description", "content", "sections", "image"),
             },
         ),
         (

@@ -1,5 +1,9 @@
+from rest_framework.permissions import AllowAny
+from rest_framework.viewsets import ReadOnlyModelViewSet
+
 from shared.content_api import (
     AdminCRUDViewSet,
+    ContentPagination,
     PublicContentViewSet,
 )
 
@@ -10,6 +14,19 @@ from .serializers import (
     BlogAdminSerializer,
     BlogCategorySerializer,
 )
+
+
+class BlogCategoryViewSet(ReadOnlyModelViewSet):
+
+    queryset = BlogCategory.objects.all().order_by("name", "id")
+
+    serializer_class = BlogCategorySerializer
+
+    permission_classes = [AllowAny]
+
+    pagination_class = ContentPagination
+
+    lookup_field = "slug"
 
 
 class BlogViewSet(PublicContentViewSet):
@@ -30,6 +47,13 @@ class BlogViewSet(PublicContentViewSet):
     ordering_fields = ["id", "created_at"]
 
     ordering = ["-created_at", "-id"]
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        category_slug = self.request.query_params.get("category")
+        if category_slug:
+            queryset = queryset.filter(category__slug=category_slug)
+        return queryset
 
 
 class BlogAdminViewSet(AdminCRUDViewSet):
