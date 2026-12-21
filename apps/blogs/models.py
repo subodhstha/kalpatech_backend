@@ -1,4 +1,5 @@
 from django.db import models
+from shared.content_validators import validate_image_size
 from shared.models import BaseModel, PublishableModel
 
 
@@ -59,6 +60,7 @@ class Blog(PublishableModel):
     image = models.ImageField(
         upload_to="blogs/",
         blank=True,
+        validators=[validate_image_size],
     )
 
     class Meta:
