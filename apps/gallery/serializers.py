@@ -11,6 +11,8 @@ class GalleryImageSerializer(serializers.ModelSerializer):
         fields = [
             "id",
             "title",
+            "slug",
+            "album",
             "description",
             "image",
             "alt_text",

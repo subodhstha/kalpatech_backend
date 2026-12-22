@@ -48,7 +48,14 @@ class JobAdmin(PlaceholderAdminMixin, ModelAdmin):
         (
             "Description & Visibility",
             {
-                "fields": ("description", "is_published", "created_at", "updated_at"),
+                "fields": (
+                    "description",
+                    "requirements",
+                    "responsibilities",
+                    "is_published",
+                    "created_at",
+                    "updated_at",
+                ),
             },
         ),
     )
@@ -82,15 +89,55 @@ class JobApplicationAdmin(PlaceholderAdminMixin, ModelAdmin):
 
     fieldsets = (
         (
-            "Job Details",
+            "Applicant & Job",
             {
-                "fields": ("title", "slug", "department", "location", "employment_type", "deadline"),
+                "fields": (
+                    "job",
+                    "full_name",
+                    "email",
+                    "country_code",
+                    "phone",
+                    "location",
+                    "status",
+                ),
             },
         ),
         (
-            "Description & Visibility",
+            "Education",
             {
-                "fields": ("description", "is_published", "created_at", "updated_at"),
+                "fields": (
+                    "education_level",
+                    "college",
+                    "field_of_study",
+                    "graduation_year",
+                ),
+            },
+        ),
+        (
+            "Work Experience & Portfolio",
+            {
+                "fields": (
+                    "years_of_experience",
+                    "employment_status",
+                    "organization",
+                    "technologies",
+                    "portfolio_url",
+                    "github_url",
+                    "featured_project",
+                ),
+            },
+        ),
+        (
+            "Candidate Responses",
+            {
+                "fields": (
+                    "why_join",
+                    "about_yourself",
+                    "hope_to_learn",
+                    "cover_letter",
+                    "created_at",
+                    "updated_at",
+                ),
             },
         ),
     )

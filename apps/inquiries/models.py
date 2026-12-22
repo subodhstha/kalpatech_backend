@@ -34,7 +34,15 @@ class Inquiry(BaseModel):
         validators=[validate_phone_number],
     )
 
-    subject = models.CharField(max_length=200)
+    subject = models.CharField(
+        max_length=200,
+        blank=True,
+    )
+
+    services = models.JSONField(
+        default=list,
+        blank=True,
+    )
 
     message = models.TextField(
         validators=[validate_message_length]

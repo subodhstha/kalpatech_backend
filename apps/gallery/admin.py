@@ -35,7 +35,7 @@ class GalleryImageAdmin(PlaceholderAdminMixin, ModelAdmin):
         (
             "Photo Details",
             {
-                "fields": ("title", "image", "alt_text", "display_order"),
+                "fields": ("title", "slug", "album", "image", "alt_text", "display_order"),
             },
         ),
         (

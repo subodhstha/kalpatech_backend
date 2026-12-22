@@ -1,5 +1,6 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
+from unfold.widgets import UnfoldAdminDateWidget
 
 from config.admin_mixins import PlaceholderAdminMixin
 
@@ -53,19 +54,33 @@ class BlogAdmin(PlaceholderAdminMixin, AuditLogAdminMixin, ModelAdmin):
         "updated_at",
     )
 
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == "read_time":
+            kwargs["widget"] = UnfoldAdminDateWidget()
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
+
     fieldsets = (
         (
             "Article Details",
             {
                 "description": "Main title, category, and author shown on the website.",
-                "fields": ("title", "slug", "category", "author"),
+                "fields": (
+                    "title",
+                    "detail_title",
+                    "highlight_word",
+                    "slug",
+                    "category",
+                    "author",
+                    "author_role",
+                    "read_time",
+                ),
             },
         ),
         (
             "Content & Media",
             {
                 "description": "Write the blog post content and upload a cover image.",
-                "fields": ("description", "image"),
+                "fields": ("description", "content", "sections", "image"),
             },
         ),
         (

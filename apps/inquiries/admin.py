@@ -38,13 +38,13 @@ class InquiryAdmin(PlaceholderAdminMixin, ModelAdmin):
         (
             "Sender Details",
             {
-                "fields": ("name", "email"),
+                "fields": ("name", "email", "country_code", "phone"),
             },
         ),
         (
             "Message",
             {
-                "fields": ("subject", "message"),
+                "fields": ("services", "subject", "message"),
             },
         ),
         (

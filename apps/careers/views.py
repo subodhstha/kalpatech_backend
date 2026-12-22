@@ -45,9 +45,19 @@ class JobViewSet(PublicContentViewSet):
 
     def get_queryset(self):
 
-        return super().get_queryset().filter(
+        queryset = super().get_queryset().filter(
             deadline__gte=timezone.localdate()
         )
+
+        department = self.request.query_params.get("department")
+        if department:
+            queryset = queryset.filter(department__iexact=department)
+
+        employment_type = self.request.query_params.get("employment_type")
+        if employment_type:
+            queryset = queryset.filter(employment_type__iexact=employment_type)
+
+        return queryset
 
 
 class JobAdminViewSet(AdminCRUDViewSet):

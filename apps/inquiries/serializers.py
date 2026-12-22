@@ -1,11 +1,24 @@
 from rest_framework import serializers
 
 from shared.serializers import XSSProtectedSerializerMixin
+from shared.validators import validate_no_xss
 
 from .models import Inquiry
 
 
 class InquirySerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer):
+    services = serializers.ListField(
+        child=serializers.CharField(max_length=100),
+        required=False,
+        default=list,
+    )
+    subject = serializers.CharField(
+        max_length=200,
+        required=False,
+        allow_blank=True,
+        default="",
+    )
+
     class Meta:
         model = Inquiry
         fields = [
@@ -14,6 +27,7 @@ class InquirySerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer
             "email",
             "country_code",
             "phone",
+            "services",
             "subject",
             "message",
             "created_at",
@@ -29,18 +43,45 @@ class InquirySerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer
             raise serializers.ValidationError("Name must contain at least 2 characters.")
         return cleaned
 
+    def validate_services(self, value):
+        if len(value) > 20:
+            raise serializers.ValidationError("Select at most 20 services.")
+        cleaned = []
+        for item in value:
+            text = item.strip()
+            if not text:
+                continue
+            validate_no_xss(text)
+            cleaned.append(text)
+        return cleaned
+
     def validate_subject(self, value):
         cleaned = value.strip()
-        if len(cleaned) < 3:
+        if cleaned and len(cleaned) < 3:
             raise serializers.ValidationError("Subject must contain at least 3 characters.")
         return cleaned
 
     def validate_message(self, value):
-        if len(value.strip()) < 10:
+        cleaned = value.strip()
+        if len(cleaned) < 10:
             raise serializers.ValidationError(
                 "Message must contain at least 10 characters."
             )
+        if len(cleaned) > 3000:
+            raise serializers.ValidationError(
+                "Message cannot exceed 3000 characters."
+            )
         return value
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        subject = (attrs.get("subject") or "").strip()
+        services = attrs.get("services") or []
+        if not subject:
+            attrs["subject"] = (
+                ", ".join(services)[:200] if services else "General Inquiry"
+            )
+        return attrs
 
 
 class InquiryAdminSerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer):
@@ -57,6 +98,7 @@ class InquiryAdminSerializer(XSSProtectedSerializerMixin, serializers.ModelSeria
             "email",
             "country_code",
             "phone",
+            "services",
             "subject",
             "message",
             "status",
