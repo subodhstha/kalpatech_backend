@@ -52,6 +52,12 @@ urlpatterns = [
         include("rest_framework.urls"),
     ),
 
+    # CKEditor 5 file uploads
+    path(
+        "ckeditor5/",
+        include("django_ckeditor_5.urls"),
+    ),
+
 ]
 
 

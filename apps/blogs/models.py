@@ -1,4 +1,5 @@
 from django.db import models
+from django_ckeditor_5.fields import CKEditor5Field
 from shared.content_validators import validate_image_size
 from shared.models import BaseModel, PublishableModel
 
@@ -36,9 +37,9 @@ class Blog(PublishableModel):
 
     slug = models.SlugField(unique=True)
 
-    description = models.TextField()
+    description = CKEditor5Field(config_name="extends")
 
-    content = models.TextField()
+    content = CKEditor5Field(config_name="extends")
 
     sections = models.JSONField(
         default=list,

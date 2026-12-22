@@ -1,4 +1,5 @@
 from django.db import models
+from django_ckeditor_5.fields import CKEditor5Field
 
 from shared.models import PublishableModel
 from shared.content_validators import validate_image_size
@@ -21,7 +22,7 @@ class Project(PublishableModel):
         unique=True,
     )
 
-    description = models.TextField()
+    description = CKEditor5Field(config_name="extends")
 
     categories = models.JSONField(
         default=list,

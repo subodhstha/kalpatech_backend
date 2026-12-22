@@ -1,13 +1,14 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from config.admin_mixins import PlaceholderAdminMixin
+from config.admin_mixins import PlaceholderAdminMixin, RichTextJSONAdminMixin
 
 from .models import Project
 
 
 @admin.register(Project)
-class ProjectAdmin(PlaceholderAdminMixin, ModelAdmin):
+class ProjectAdmin(PlaceholderAdminMixin, RichTextJSONAdminMixin, ModelAdmin):
+    rich_text_json_fields = ("categories", "highlights")
 
     list_display = (
         "title",

@@ -1,4 +1,5 @@
 from django.db import models
+from django_ckeditor_5.fields import CKEditor5Field
 
 from shared.models import BaseModel
 from shared.validators import (
@@ -44,8 +45,9 @@ class Inquiry(BaseModel):
         blank=True,
     )
 
-    message = models.TextField(
-        validators=[validate_message_length]
+    message = CKEditor5Field(
+        config_name="extends",
+        validators=[validate_message_length],
     )
 
     status = models.CharField(

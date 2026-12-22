@@ -1,5 +1,9 @@
+from rest_framework.permissions import AllowAny
+from rest_framework.viewsets import ReadOnlyModelViewSet
+
 from shared.content_api import (
     AdminCRUDViewSet,
+    ContentPagination,
     PublicContentViewSet,
 )
 
@@ -10,6 +14,19 @@ from .serializers import (
     ServiceAdminSerializer,
     ServiceCategorySerializer,
 )
+
+
+class ServiceCategoryViewSet(ReadOnlyModelViewSet):
+
+    queryset = ServiceCategory.objects.all().order_by("name", "id")
+
+    serializer_class = ServiceCategorySerializer
+
+    permission_classes = [AllowAny]
+
+    pagination_class = ContentPagination
+
+    lookup_field = "slug"
 
 
 class ServiceViewSet(PublicContentViewSet):
@@ -36,6 +53,13 @@ class ServiceViewSet(PublicContentViewSet):
 
     ordering = ["display_order", "id"]
 
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        category_slug = self.request.query_params.get("category")
+        if category_slug:
+            queryset = queryset.filter(category__slug=category_slug)
+        return queryset
+
 
 class ServiceAdminViewSet(AdminCRUDViewSet):
 
@@ -58,6 +82,13 @@ class ServiceAdminViewSet(AdminCRUDViewSet):
     ]
 
     ordering = ["display_order", "id"]
+
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        category_slug = self.request.query_params.get("category")
+        if category_slug:
+            queryset = queryset.filter(category__slug=category_slug)
+        return queryset
 
 
 class ServiceCategoryAdminViewSet(AdminCRUDViewSet):

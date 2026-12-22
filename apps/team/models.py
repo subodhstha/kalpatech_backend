@@ -1,4 +1,5 @@
 from django.db import models
+from django_ckeditor_5.fields import CKEditor5Field
 
 from shared.models import PublishableModel
 from shared.content_validators import validate_image_size
@@ -10,7 +11,7 @@ class TeamMember(PublishableModel):
 
     designation = models.CharField(max_length=150)
 
-    biography = models.TextField(blank=True)
+    biography = CKEditor5Field(config_name="extends", blank=True)
 
     image = models.ImageField(
         upload_to="team/",

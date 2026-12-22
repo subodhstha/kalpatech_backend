@@ -53,3 +53,13 @@ form .form-row label {
     font-weight: 600 !important;
     margin-bottom: 0.35rem !important;
 }
+
+/* CKEditor 5 layout inside Unfold admin */
+.ck.ck-editor {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+.ck-editor__editable_inline {
+    min-height: 220px;
+}
