@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from shared.serializers import XSSProtectedSerializerMixin
+
 from .models import TeamMember
 
 
@@ -22,7 +24,7 @@ class TeamMemberSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class TeamMemberAdminSerializer(TeamMemberSerializer):
+class TeamMemberAdminSerializer(XSSProtectedSerializerMixin, TeamMemberSerializer):
 
     class Meta(TeamMemberSerializer.Meta):
 

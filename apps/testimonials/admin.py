@@ -12,13 +12,11 @@ class TestimonialAdmin(PlaceholderAdminMixin, ModelAdmin):
     list_display = (
         "client_name",
         "company",
-        "rating",
         "is_published",
         "created_at",
     )
 
     list_filter = (
-        "rating",
         "is_published",
     )
 
@@ -37,7 +35,7 @@ class TestimonialAdmin(PlaceholderAdminMixin, ModelAdmin):
         (
             "Client Information",
             {
-                "fields": ("client_name", "company", "designation", "image", "rating"),
+                "fields": ("client_name", "company", "designation", "image"),
             },
         ),
         (

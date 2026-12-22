@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from shared.serializers import XSSProtectedSerializerMixin
+
 from .models import GalleryImage
 
 
@@ -23,7 +25,7 @@ class GalleryImageSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class GalleryImageAdminSerializer(GalleryImageSerializer):
+class GalleryImageAdminSerializer(XSSProtectedSerializerMixin, GalleryImageSerializer):
 
     class Meta(GalleryImageSerializer.Meta):
 

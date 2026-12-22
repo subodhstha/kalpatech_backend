@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from shared.serializers import XSSProtectedSerializerMixin
+
 from .models import Testimonial
 
 
@@ -22,7 +24,7 @@ class TestimonialSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class TestimonialAdminSerializer(TestimonialSerializer):
+class TestimonialAdminSerializer(XSSProtectedSerializerMixin, TestimonialSerializer):
 
     class Meta(TestimonialSerializer.Meta):
 

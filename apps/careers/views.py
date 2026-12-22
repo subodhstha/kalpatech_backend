@@ -133,7 +133,7 @@ class JobApplicationAdminViewSet(AdminCRUDViewSet):
 
             file = application.cv.open("rb")
 
-        except FileNotFoundError as exc:
+        except (FileNotFoundError, OSError) as exc:
 
             raise NotFound(
                 "CV not found."

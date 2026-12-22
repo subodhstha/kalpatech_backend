@@ -1,9 +1,11 @@
 from rest_framework import serializers
 
+from shared.serializers import XSSProtectedSerializerMixin
+
 from .models import Service, ServiceCategory
 
 
-class ServiceCategorySerializer(serializers.ModelSerializer):
+class ServiceCategorySerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer):
 
     class Meta:
         model = ServiceCategory
@@ -46,7 +48,7 @@ class ServiceSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class ServiceAdminSerializer(serializers.ModelSerializer):
+class ServiceAdminSerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Service
