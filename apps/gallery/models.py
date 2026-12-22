@@ -1,4 +1,5 @@
 from django.db import models
+from django_ckeditor_5.fields import CKEditor5Field
 
 from shared.models import PublishableModel
 from shared.content_validators import validate_image_size
@@ -18,7 +19,7 @@ class GalleryImage(PublishableModel):
         blank=True,
     )
 
-    description = models.TextField(blank=True)
+    description = CKEditor5Field(config_name="extends", blank=True)
 
     image = models.ImageField(
         upload_to="gallery/",

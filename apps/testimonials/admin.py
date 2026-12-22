@@ -37,7 +37,7 @@ class TestimonialAdmin(PlaceholderAdminMixin, ModelAdmin):
         (
             "Client Information",
             {
-                "fields": ("client_name", "company", "rating"),
+                "fields": ("client_name", "company", "designation", "image", "rating"),
             },
         ),
         (

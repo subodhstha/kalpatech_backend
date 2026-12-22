@@ -1,4 +1,5 @@
 from django.db import models
+from django_ckeditor_5.fields import CKEditor5Field
 
 from shared.models import BaseModel, PublishableModel
 
@@ -26,11 +27,11 @@ class Job(PublishableModel):
 
     employment_type = models.CharField(max_length=100)
 
-    description = models.TextField()
+    description = CKEditor5Field(config_name="extends")
 
-    requirements = models.TextField()
+    requirements = CKEditor5Field(config_name="extends")
 
-    responsibilities = models.TextField()
+    responsibilities = CKEditor5Field(config_name="extends")
 
     deadline = models.DateField()
 
@@ -117,7 +118,8 @@ class JobApplication(BaseModel):
         blank=True,
     )
 
-    technologies = models.TextField(
+    technologies = CKEditor5Field(
+        config_name="extends",
         blank=True,
     )
 
@@ -134,19 +136,23 @@ class JobApplication(BaseModel):
         blank=True,
     )
 
-    why_join = models.TextField(
+    why_join = CKEditor5Field(
+        config_name="extends",
         blank=True,
     )
 
-    about_yourself = models.TextField(
+    about_yourself = CKEditor5Field(
+        config_name="extends",
         blank=True,
     )
 
-    hope_to_learn = models.TextField(
+    hope_to_learn = CKEditor5Field(
+        config_name="extends",
         blank=True,
     )
 
-    cover_letter = models.TextField(
+    cover_letter = CKEditor5Field(
+        config_name="extends",
         blank=True,
         max_length=10000,
     )

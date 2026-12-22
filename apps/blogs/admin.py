@@ -2,7 +2,7 @@ from django.contrib import admin
 from unfold.admin import ModelAdmin
 from unfold.widgets import UnfoldAdminDateWidget
 
-from config.admin_mixins import PlaceholderAdminMixin
+from config.admin_mixins import PlaceholderAdminMixin, RichTextJSONAdminMixin
 
 from apps.audit.mixins import AuditLogAdminMixin
 
@@ -24,7 +24,8 @@ class BlogCategoryAdmin(PlaceholderAdminMixin, AuditLogAdminMixin, ModelAdmin):
 
 
 @admin.register(Blog)
-class BlogAdmin(PlaceholderAdminMixin, AuditLogAdminMixin, ModelAdmin):
+class BlogAdmin(PlaceholderAdminMixin, RichTextJSONAdminMixin, AuditLogAdminMixin, ModelAdmin):
+    rich_text_json_fields = ("sections",)
 
     list_display = (
         "title",

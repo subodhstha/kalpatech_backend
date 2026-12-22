@@ -1,4 +1,5 @@
 from django.db import models
+from django_ckeditor_5.fields import CKEditor5Field
 
 from shared.models import BaseModel, PublishableModel
 from shared.content_validators import validate_image_size
@@ -35,9 +36,34 @@ class Service(PublishableModel):
         unique=True,
     )
 
-    description = models.TextField()
+    description = CKEditor5Field(config_name="extends")
 
-    content = models.TextField(blank=True)
+    tagline = models.CharField(
+        max_length=255,
+        blank=True,
+    )
+
+    content = CKEditor5Field(config_name="extends", blank=True)
+
+    features = models.JSONField(
+        default=list,
+        blank=True,
+    )
+
+    tech_stack = models.JSONField(
+        default=list,
+        blank=True,
+    )
+
+    process_steps = models.JSONField(
+        default=list,
+        blank=True,
+    )
+
+    faqs = models.JSONField(
+        default=list,
+        blank=True,
+    )
 
     image = models.ImageField(
         upload_to="services/",

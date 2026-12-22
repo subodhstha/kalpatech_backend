@@ -119,6 +119,7 @@ form .form-row label {
     --row-hover-bg: #eff6ff;
 }
 
+<<<<<<< HEAD
 .dark {
     color-scheme: dark;
     --field-bg: #0f172a;
@@ -349,3 +350,14 @@ form .form-row .help {
 #changelist .actions span.clear {
     color: var(--label) !important;
 }
+=======
+/* CKEditor 5 layout inside Unfold admin */
+.ck.ck-editor {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+
+.ck-editor__editable_inline {
+    min-height: 220px;
+}
+>>>>>>> a53a92217ad83832062385d77fbb70b5c3d91b20

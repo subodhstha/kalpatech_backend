@@ -1,7 +1,7 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin
 
-from config.admin_mixins import PlaceholderAdminMixin
+from config.admin_mixins import PlaceholderAdminMixin, RichTextJSONAdminMixin
 
 from .models import Service, ServiceCategory
 
@@ -21,7 +21,8 @@ class ServiceCategoryAdmin(PlaceholderAdminMixin, ModelAdmin):
 
 
 @admin.register(Service)
-class ServiceAdmin(PlaceholderAdminMixin, ModelAdmin):
+class ServiceAdmin(PlaceholderAdminMixin, RichTextJSONAdminMixin, ModelAdmin):
+    rich_text_json_fields = ("features", "tech_stack", "process_steps", "faqs")
 
     list_display = (
         "title",
@@ -61,7 +62,16 @@ class ServiceAdmin(PlaceholderAdminMixin, ModelAdmin):
         (
             "Description & Image",
             {
-                "fields": ("description", "image"),
+                "fields": (
+                    "tagline",
+                    "description",
+                    "content",
+                    "features",
+                    "tech_stack",
+                    "process_steps",
+                    "faqs",
+                    "image",
+                ),
             },
         ),
         (

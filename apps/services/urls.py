@@ -2,6 +2,7 @@ from rest_framework.routers import SimpleRouter
 
 from .views import (
     ServiceViewSet,
+    ServiceCategoryViewSet,
     ServiceAdminViewSet,
     ServiceCategoryAdminViewSet,
 )
@@ -13,6 +14,12 @@ router.register(
     "services",
     ServiceViewSet,
     basename="services-public",
+)
+
+router.register(
+    "service-categories",
+    ServiceCategoryViewSet,
+    basename="services-category-public",
 )
 
 router.register(

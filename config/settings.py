@@ -136,6 +136,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
 
     # Third-party applications
+    "django_ckeditor_5",
     "auditlog",
     "rest_framework",
     "corsheaders",
@@ -258,6 +259,82 @@ MEDIA_ROOT = BASE_DIR / "media"
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
+
+CKEDITOR_5_FILE_UPLOAD_PERMISSION = "staff"
+CKEDITOR_5_UPLOAD_PATH = "uploads/ckeditor5/"
+CKEDITOR_5_CUSTOM_CSS = "admin/css/custom_unfold.css"
+
+_CKEDITOR_5_TOOLBAR = [
+    "heading",
+    "|",
+    "bold",
+    "italic",
+    "underline",
+    "|",
+    "fontFamily",
+    "fontSize",
+    "fontColor",
+    "fontBackgroundColor",
+    "|",
+    "alignment",
+    "bulletedList",
+    "numberedList",
+    "|",
+    "link",
+    "blockQuote",
+    "insertTable",
+    "imageUpload",
+    "|",
+    "undo",
+    "redo",
+]
+
+_CKEDITOR_5_BASE_CONFIG = {
+    "toolbar": {
+        "items": _CKEDITOR_5_TOOLBAR,
+        "shouldNotGroupWhenFull": True,
+    },
+    "heading": {
+        "options": [
+            {"model": "paragraph", "title": "Paragraph", "class": "ck-heading_paragraph"},
+            {"model": "heading1", "view": "h1", "title": "Heading 1", "class": "ck-heading_heading1"},
+            {"model": "heading2", "view": "h2", "title": "Heading 2", "class": "ck-heading_heading2"},
+            {"model": "heading3", "view": "h3", "title": "Heading 3", "class": "ck-heading_heading3"},
+            {"model": "heading4", "view": "h4", "title": "Heading 4", "class": "ck-heading_heading4"},
+        ]
+    },
+    "fontFamily": {
+        "supportAllValues": True,
+    },
+    "fontSize": {
+        "options": [10, 12, 14, "default", 18, 20, 24, 28, 32],
+        "supportAllValues": True,
+    },
+    "image": {
+        "toolbar": [
+            "imageTextAlternative",
+            "|",
+            "imageStyle:alignLeft",
+            "imageStyle:alignRight",
+            "imageStyle:alignCenter",
+            "imageStyle:side",
+        ],
+    },
+    "table": {
+        "contentToolbar": [
+            "tableColumn",
+            "tableRow",
+            "mergeTableCells",
+            "tableProperties",
+            "tableCellProperties",
+        ],
+    },
+}
+
+CKEDITOR_5_CONFIGS = {
+    "default": _CKEDITOR_5_BASE_CONFIG,
+    "extends": _CKEDITOR_5_BASE_CONFIG,
+}
 
 UNFOLD = {
     "SITE_TITLE": "Kalpa Tech Control Panel",

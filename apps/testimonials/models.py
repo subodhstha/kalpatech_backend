@@ -1,4 +1,5 @@
 from django.db import models
+from django_ckeditor_5.fields import CKEditor5Field
 
 from django.core.validators import (
     MinValueValidator,
@@ -23,7 +24,7 @@ class Testimonial(PublishableModel):
         blank=True,
     )
 
-    message = models.TextField()
+    message = CKEditor5Field(config_name="extends")
 
     rating = models.PositiveSmallIntegerField(
 
