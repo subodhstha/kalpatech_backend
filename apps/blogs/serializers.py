@@ -1,9 +1,11 @@
 from rest_framework import serializers
 
+from shared.serializers import XSSProtectedSerializerMixin
+
 from .models import Blog, BlogCategory
 
 
-class BlogCategorySerializer(serializers.ModelSerializer):
+class BlogCategorySerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer):
 
     class Meta:
         model = BlogCategory
@@ -44,7 +46,7 @@ class BlogSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class BlogAdminSerializer(serializers.ModelSerializer):
+class BlogAdminSerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer):
 
     class Meta:
         model = Blog

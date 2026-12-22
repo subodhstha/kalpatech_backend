@@ -4,8 +4,20 @@ from rest_framework import serializers
 from shared.validators import validate_no_xss
 
 
+def _check_nested_xss(value):
+    """Recursively validate strings, lists, and dicts for XSS payloads."""
+    if isinstance(value, str):
+        validate_no_xss(value)
+    elif isinstance(value, list):
+        for item in value:
+            _check_nested_xss(item)
+    elif isinstance(value, dict):
+        for item in value.values():
+            _check_nested_xss(item)
+
+
 class XSSProtectedSerializerMixin:
-    """Validates all string fields against XSS/script injection payloads."""
+    """Validates all string and nested JSON fields against XSS/script injection payloads."""
 
     xss_exempt_fields = frozenset({"password"})
 
@@ -15,11 +27,10 @@ class XSSProtectedSerializerMixin:
         for field_name, value in attrs.items():
             if field_name in self.xss_exempt_fields:
                 continue
-            if isinstance(value, str):
-                try:
-                    validate_no_xss(value)
-                except DjangoValidationError as exc:
-                    errors[field_name] = exc.messages
+            try:
+                _check_nested_xss(value)
+            except DjangoValidationError as exc:
+                errors[field_name] = exc.messages
         if errors:
             raise serializers.ValidationError(errors)
         return attrs

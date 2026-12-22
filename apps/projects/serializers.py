@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from shared.serializers import XSSProtectedSerializerMixin
+
 from .models import Project
 
 
@@ -27,7 +29,7 @@ class ProjectSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class ProjectAdminSerializer(ProjectSerializer):
+class ProjectAdminSerializer(XSSProtectedSerializerMixin, ProjectSerializer):
 
     class Meta(ProjectSerializer.Meta):
 

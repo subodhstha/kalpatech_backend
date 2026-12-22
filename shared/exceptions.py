@@ -1,12 +1,13 @@
 import logging
 
 from django.core.exceptions import (
+    ObjectDoesNotExist,
     PermissionDenied as DjangoPermissionDenied,
     ValidationError as DjangoValidationError,
 )
-from django.db import IntegrityError
+from django.db import DatabaseError, IntegrityError
 from django.db.models import ProtectedError
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from rest_framework import status
 from rest_framework.exceptions import (
     APIException,
@@ -14,6 +15,7 @@ from rest_framework.exceptions import (
     MethodNotAllowed,
     NotAuthenticated,
     NotFound,
+    ParseError,
     PermissionDenied,
     Throttled,
     ValidationError as DRFValidationError,
@@ -57,7 +59,7 @@ def custom_exception_handler(exc, context):
     if isinstance(exc, DjangoValidationError):
         detail = exc.message_dict if hasattr(exc, "message_dict") else exc.messages
         exc = DRFValidationError(detail=detail)
-    elif isinstance(exc, Http404):
+    elif isinstance(exc, (Http404, ObjectDoesNotExist)):
         exc = NotFound()
     elif isinstance(exc, DjangoPermissionDenied):
         exc = PermissionDenied()
@@ -116,6 +118,13 @@ def custom_exception_handler(exc, context):
                     "message": "Method not allowed.",
                 }
             }
+        elif isinstance(exc, ParseError):
+            payload = {
+                "error": {
+                    "code": "parse_error",
+                    "message": "Malformed request payload.",
+                }
+            }
         elif isinstance(exc, APIException):
             message = response.data.get("detail") if isinstance(response.data, dict) else "Request failed."
             payload = {
@@ -158,6 +167,22 @@ def custom_exception_handler(exc, context):
             status=status.HTTP_409_CONFLICT,
         )
 
+    if isinstance(exc, DatabaseError):
+        app_logger.exception(
+            "Database error on %s %s",
+            getattr(context.get("request"), "method", "unknown"),
+            getattr(context.get("request"), "path", "unknown"),
+        )
+        return Response(
+            {
+                "error": {
+                    "code": "database_error",
+                    "message": "A database error occurred. Please try again later.",
+                }
+            },
+            status=status.HTTP_503_SERVICE_UNAVAILABLE,
+        )
+
     request = context.get("request")
     app_logger.exception(
         "Unhandled exception on %s %s",
@@ -165,6 +190,30 @@ def custom_exception_handler(exc, context):
         getattr(request, "path", "unknown"),
     )
     return Response(
+        {
+            "error": {
+                "code": "internal_error",
+                "message": "An unexpected error occurred. Please try again later.",
+            }
+        },
+        status=status.HTTP_500_INTERNAL_SERVER_ERROR,
+    )
+
+
+def custom_404_handler(request, exception=None):
+    return JsonResponse(
+        {
+            "error": {
+                "code": "not_found",
+                "message": "The requested endpoint was not found.",
+            }
+        },
+        status=status.HTTP_404_NOT_FOUND,
+    )
+
+
+def custom_500_handler(request):
+    return JsonResponse(
         {
             "error": {
                 "code": "internal_error",

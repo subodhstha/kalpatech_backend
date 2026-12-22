@@ -100,11 +100,13 @@ class AdminCRUDViewSet(ModelViewSet):
 
             return Response(
                 {
-                    "detail": (
-                        "This record is referenced by "
-                        "other records. Remove or "
-                        "reassign those first."
-                    )
+                    "error": {
+                        "code": "protected_resource",
+                        "message": (
+                            "This record cannot be deleted because "
+                            "it is referenced by other records."
+                        ),
+                    }
                 },
                 status=status.HTTP_409_CONFLICT,
             )

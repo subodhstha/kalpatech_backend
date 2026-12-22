@@ -67,3 +67,6 @@ if settings.DEBUG:
         settings.MEDIA_URL,
         document_root=settings.MEDIA_ROOT,
     )
+
+handler404 = "shared.exceptions.custom_404_handler"
+handler500 = "shared.exceptions.custom_500_handler"
