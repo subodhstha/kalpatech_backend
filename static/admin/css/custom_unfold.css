@@ -119,7 +119,6 @@ form .form-row label {
     --row-hover-bg: #eff6ff;
 }
 
-<<<<<<< HEAD
 .dark {
     color-scheme: dark;
     --field-bg: #0f172a;
@@ -350,14 +349,110 @@ form .form-row .help {
 #changelist .actions span.clear {
     color: var(--label) !important;
 }
-=======
-/* CKEditor 5 layout inside Unfold admin */
+/* =========================================================
+   8. CKEDITOR 5 (match Unfold form inputs & dark/light theme)
+   ========================================================= */
 .ck.ck-editor {
     width: 100% !important;
     max-width: 100% !important;
+    --ck-border-radius: 8px;
+    --ck-color-base-background: var(--field-bg);
+    --ck-color-base-foreground: var(--card-bg);
+    --ck-color-base-border: var(--field-border);
+    --ck-color-base-text: var(--field-text);
+    --ck-color-base-focus: var(--focus);
+    --ck-color-focus-border: var(--focus);
+    --ck-color-focus-outer-shadow: var(--focus-ring);
+    --ck-color-toolbar-background: var(--card-bg);
+    --ck-color-toolbar-border: var(--field-border);
+    --ck-color-button-default-background: transparent;
+    --ck-color-button-default-hover-background: var(--row-hover-bg);
+    --ck-color-button-default-active-background: var(--row-selected-bg);
+    --ck-color-button-on-background: var(--row-selected-bg);
+    --ck-color-button-on-color: var(--focus);
+    --ck-color-dropdown-panel-background: var(--field-bg);
+    --ck-color-dropdown-panel-border: var(--field-border);
+    --ck-color-list-background: var(--field-bg);
+    --ck-color-list-button-hover-background: var(--row-hover-bg);
+    --ck-color-list-button-on-background: var(--row-selected-bg);
+    --ck-color-list-button-on-text: var(--row-selected-text);
+    --ck-color-input-background: var(--field-bg);
+    --ck-color-input-border: var(--field-border);
+    --ck-color-input-text: var(--field-text);
+    --ck-color-text: var(--field-text);
+    --ck-color-panel-background: var(--field-bg);
+    --ck-color-panel-border: var(--field-border);
 }
 
-.ck-editor__editable_inline {
-    min-height: 220px;
+.ck.ck-editor__top .ck-sticky-panel .ck-sticky-panel__content {
+    border: none !important;
 }
->>>>>>> a53a92217ad83832062385d77fbb70b5c3d91b20
+
+.ck.ck-toolbar {
+    background: var(--card-bg) !important;
+    background-color: var(--card-bg) !important;
+    border: 1.5px solid var(--field-border) !important;
+    border-bottom: 1px solid var(--card-border) !important;
+    border-top-left-radius: 8px !important;
+    border-top-right-radius: 8px !important;
+    padding: 0.35rem 0.5rem !important;
+}
+
+.ck.ck-editor__main > .ck-editor__editable,
+.ck.ck-editor__main > .ck-editor__editable:not(.ck-focused) {
+    min-height: 220px;
+    background: var(--field-bg) !important;
+    background-color: var(--field-bg) !important;
+    color: var(--field-text) !important;
+    border: 1.5px solid var(--field-border) !important;
+    border-top: none !important;
+    border-bottom-left-radius: 8px !important;
+    border-bottom-right-radius: 8px !important;
+    padding: 0.65rem 0.85rem !important;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ck.ck-editor__main > .ck-editor__editable.ck-focused {
+    border-color: var(--focus) !important;
+    box-shadow: 0 0 0 3px var(--focus-ring) !important;
+    outline: 2px solid transparent !important;
+}
+
+.ck.ck-editor__editable.ck-placeholder::before {
+    color: var(--field-placeholder) !important;
+}
+
+.ck.ck-button,
+.ck.ck-button .ck-button__label {
+    color: var(--field-text) !important;
+}
+
+.ck.ck-button:hover:not(.ck-disabled) {
+    background-color: var(--row-hover-bg) !important;
+}
+
+.ck.ck-button.ck-on {
+    background-color: var(--row-selected-bg) !important;
+    color: var(--focus) !important;
+}
+
+.ck.ck-dropdown__panel {
+    background-color: var(--field-bg) !important;
+    border: 1.5px solid var(--field-border) !important;
+    border-radius: 8px !important;
+}
+
+.ck.ck-list {
+    background-color: var(--field-bg) !important;
+}
+
+.ck.ck-list__item .ck-button:hover:not(.ck-disabled) {
+    background-color: var(--row-hover-bg) !important;
+}
+
+form .form-row.errors .ck.ck-toolbar,
+form .form-row.errors .ck.ck-editor__main > .ck-editor__editable {
+    border-color: var(--error) !important;
+}
