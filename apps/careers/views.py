@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.utils import timezone
 from django.http import FileResponse
 
@@ -80,10 +81,25 @@ class JobAdminViewSet(AdminCRUDViewSet):
 
 
 class ApplicationThrottle(AnonRateThrottle):
+    """Rate-limit job applications by client IP, respecting only trusted proxies."""
 
     scope = "job_application"
 
-    rate = "10/hour"
+    def get_ident(self, request):
+        remote_addr = request.META.get("REMOTE_ADDR", "")
+        trusted_proxies = getattr(settings, "TRUSTED_PROXIES", [])
+
+        if remote_addr and remote_addr in trusted_proxies:
+            xff = request.META.get("HTTP_X_FORWARDED_FOR", "")
+            if xff:
+                ips = [ip.strip() for ip in xff.split(",") if ip.strip()]
+                for ip in reversed(ips):
+                    if ip not in trusted_proxies:
+                        return ip
+                if ips:
+                    return ips[0]
+
+        return remote_addr or super().get_ident(request)
 
 
 class JobApplicationCreateView(CreateAPIView):

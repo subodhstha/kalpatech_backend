@@ -183,7 +183,7 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {
         "anon": "60/minute",
         "user": "300/minute",
-        "job_application": "10/hour",
+        "job_application": os.getenv("JOB_APPLICATION_THROTTLE_RATE", "5/hour"),
         "inquiry": "10/hour",
     },
     "DEFAULT_RENDERER_CLASSES": (
@@ -198,12 +198,37 @@ REST_FRAMEWORK = {
     ),
 }
 
+REDIS_URL = os.getenv("REDIS_URL", "")
+if REDIS_URL:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": REDIS_URL,
+        }
+    }
+else:
+    CACHES = {
+        "default": {
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        }
+    }
+
+TRUSTED_PROXIES = [
+    ip.strip()
+    for ip in os.getenv("TRUSTED_PROXIES", "").split(",")
+    if ip.strip()
+]
+
+TURNSTILE_SECRET_KEY = os.getenv("TURNSTILE_SECRET_KEY", "")
+TURNSTILE_VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
+
 CSRF_TRUSTED_ORIGINS = CORS_ALLOWED_ORIGINS
 CORS_ALLOW_CREDENTIALS = True
 
 X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_AGE = 86400 
 CSRF_COOKIE_HTTPONLY = True
 
 if not DEBUG:
@@ -240,6 +265,7 @@ LOGGING = {
         },
     },
 }
+
 if os.getenv("DB_ENGINE") == "postgresql":
     DATABASES = {
         "default": {

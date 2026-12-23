@@ -1,5 +1,9 @@
+import json
 import re
+import urllib.parse
+import urllib.request
 
+from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
@@ -55,6 +59,11 @@ class JobAdminSerializer(JobSerializer):
 
 
 class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer):
+    turnstile_token = serializers.CharField(
+        write_only=True,
+        required=False,
+        allow_blank=True,
+    )
 
     class Meta:
         model = JobApplication
@@ -83,6 +92,7 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
             "hope_to_learn",
             "cover_letter",
             "cv",
+            "turnstile_token",
             "created_at",
         ]
 
@@ -132,8 +142,41 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
                 raise serializers.ValidationError(exc.messages if hasattr(exc, "messages") else str(exc)) from exc
         return value
 
+    def _verify_turnstile(self, token):
+        secret = getattr(settings, "TURNSTILE_SECRET_KEY", "")
+        if not secret:
+            return
+        if not token:
+            raise serializers.ValidationError(
+                {"turnstile_token": "CAPTCHA verification is required."}
+            )
+
+        payload = urllib.parse.urlencode(
+            {"secret": secret, "response": token}
+        ).encode("utf-8")
+        req = urllib.request.Request(
+            settings.TURNSTILE_VERIFY_URL,
+            data=payload,
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                result = json.loads(resp.read().decode("utf-8"))
+        except Exception as exc:
+            raise serializers.ValidationError(
+                {"turnstile_token": "CAPTCHA verification failed. Please try again."}
+            ) from exc
+
+        if not result.get("success"):
+            raise serializers.ValidationError(
+                {"turnstile_token": "CAPTCHA verification failed. Please try again."}
+            )
+
     def validate(self, attrs):
         attrs = super().validate(attrs)
+        turnstile_token = attrs.pop("turnstile_token", "")
+        self._verify_turnstile(turnstile_token)
+
         job = attrs.get("job")
         email = attrs.get("email")
         if job and email and JobApplication.objects.filter(job=job, email__iexact=email).exists():
