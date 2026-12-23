@@ -461,6 +461,11 @@ UNFOLD = {
                         "link": "/admin/auth/user/",
                     },
                     {
+                        "title": "Roles & Permissions",
+                        "icon": "admin_panel_settings",
+                        "link": "/admin/auth/group/",
+                    },
+                    {
                         "title": "Activity History",
                         "icon": "history",
                         "link": "/admin/audit/auditlog/",
