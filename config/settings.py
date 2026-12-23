@@ -126,17 +126,17 @@ EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True") == "True"
 EMAIL_USE_SSL = os.getenv("EMAIL_USE_SSL", "False") == "True"
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "").strip()
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "").strip()
 EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "10"))
 DEFAULT_FROM_EMAIL = os.getenv(
     "DEFAULT_FROM_EMAIL",
-    EMAIL_HOST_USER or "Kalpa Tech <noreply@kalpatech.com>",
-)
+    f"Kalpa Tech <{EMAIL_HOST_USER}>" if EMAIL_HOST_USER else "Kalpa Tech <noreply@kalpatech.com>",
+).strip()
 COMPANY_NOTIFICATION_EMAIL = os.getenv(
     "COMPANY_NOTIFICATION_EMAIL",
     "prasamshapanday111@gmail.com",
-)
+).strip()
 INSTALLED_APPS = [
     # Unfold Admin UI (must be before django.contrib.admin)
     "unfold",

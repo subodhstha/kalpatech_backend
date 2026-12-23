@@ -3,7 +3,7 @@ import logging
 import re
 
 from django.conf import settings
-from django.core.mail import EmailMultiAlternatives
+from django.core.mail import EmailMultiAlternatives, get_connection
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 
@@ -25,6 +25,7 @@ def _send_templated_email(
     template_name: str,
     context: dict,
     reply_to: list[str] | None = None,
+    connection=None,
 ) -> bool:
     """Render an HTML template and send an email safely without raising on delivery failure."""
     recipients = [email.strip() for email in to_emails if email and email.strip()]
@@ -40,9 +41,16 @@ def _send_templated_email(
             from_email=settings.DEFAULT_FROM_EMAIL,
             to=recipients,
             reply_to=reply_to or [],
+            connection=connection,
         )
         message.attach_alternative(html_body, "text/html")
         sent_count = message.send(fail_silently=False)
+        if sent_count > 0:
+            logger.info(
+                "Sent email template=%s to=%s",
+                template_name,
+                recipients,
+            )
         return sent_count > 0
     except Exception:
         logger.exception(
@@ -76,21 +84,38 @@ def send_inquiry_notifications(inquiry) -> tuple[bool, bool]:
         "company_name": "Kalpa Tech",
     }
 
-    company_sent = _send_templated_email(
-        subject=f"[Kalpa Tech] New Inquiry: {inquiry.subject or inquiry.name}",
-        to_emails=[company_email] if company_email else [],
-        template_name="emails/inquiry_company_notification.html",
-        context=base_context,
-        reply_to=[inquiry.email],
-    )
+    connection = None
+    try:
+        connection = get_connection(fail_silently=False)
+        connection.open()
+    except Exception:
+        logger.exception("Failed to open SMTP connection for inquiry notifications")
+        connection = None
 
-    user_sent = _send_templated_email(
-        subject="Thank you for contacting Kalpa Tech",
-        to_emails=[inquiry.email],
-        template_name="emails/inquiry_user_confirmation.html",
-        context=base_context,
-        reply_to=[company_email] if company_email else None,
-    )
+    try:
+        company_sent = _send_templated_email(
+            subject=f"[Kalpa Tech] New Inquiry: {inquiry.subject or inquiry.name}",
+            to_emails=[company_email] if company_email else [],
+            template_name="emails/inquiry_company_notification.html",
+            context=base_context,
+            reply_to=[inquiry.email],
+            connection=connection,
+        )
+
+        user_sent = _send_templated_email(
+            subject="Thank you for contacting Kalpa Tech",
+            to_emails=[inquiry.email],
+            template_name="emails/inquiry_user_confirmation.html",
+            context=base_context,
+            reply_to=[company_email] if company_email else None,
+            connection=connection,
+        )
+    finally:
+        if connection is not None:
+            try:
+                connection.close()
+            except Exception:
+                pass
 
     return (company_sent, user_sent)
 
@@ -113,20 +138,37 @@ def send_job_application_notifications(application) -> tuple[bool, bool]:
         "company_name": "Kalpa Tech",
     }
 
-    company_sent = _send_templated_email(
-        subject=f"[Kalpa Tech Careers] New Application for {application.job.title} - {application.full_name}",
-        to_emails=[company_email] if company_email else [],
-        template_name="emails/job_application_company_notification.html",
-        context=base_context,
-        reply_to=[application.email],
-    )
+    connection = None
+    try:
+        connection = get_connection(fail_silently=False)
+        connection.open()
+    except Exception:
+        logger.exception("Failed to open SMTP connection for job application notifications")
+        connection = None
 
-    user_sent = _send_templated_email(
-        subject=f"Application Received: {application.job.title} at Kalpa Tech",
-        to_emails=[application.email],
-        template_name="emails/job_application_user_confirmation.html",
-        context=base_context,
-        reply_to=[company_email] if company_email else None,
-    )
+    try:
+        company_sent = _send_templated_email(
+            subject=f"[Kalpa Tech Careers] New Application for {application.job.title} - {application.full_name}",
+            to_emails=[company_email] if company_email else [],
+            template_name="emails/job_application_company_notification.html",
+            context=base_context,
+            reply_to=[application.email],
+            connection=connection,
+        )
+
+        user_sent = _send_templated_email(
+            subject=f"Application Received: {application.job.title} at Kalpa Tech",
+            to_emails=[application.email],
+            template_name="emails/job_application_user_confirmation.html",
+            context=base_context,
+            reply_to=[company_email] if company_email else None,
+            connection=connection,
+        )
+    finally:
+        if connection is not None:
+            try:
+                connection.close()
+            except Exception:
+                pass
 
     return (company_sent, user_sent)
