@@ -1,0 +1,45 @@
+{% extends "emails/base_email.html" %}
+
+{% block title %}New Website Inquiry - Kalpa Tech{% endblock %}
+{% block header_subtitle %}New Customer Inquiry Notification{% endblock %}
+
+{% block content %}
+<h2 style="margin:0 0 12px;font-size:20px;color:#0f172a;">New Inquiry Received</h2>
+<p style="margin:0 0 20px;font-size:14px;color:#475569;line-height:1.6;">
+    A new inquiry has been submitted through the Kalpa Tech website. Details are below:
+</p>
+
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px;margin-bottom:20px;">
+    <tr>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;width:150px;font-weight:600;">Name</td>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#0f172a;">{{ inquiry.name }}</td>
+    </tr>
+    <tr>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;">Email</td>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#0f172a;">{{ inquiry.email }}</td>
+    </tr>
+    <tr>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;">Phone</td>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#0f172a;">{{ phone_display }}</td>
+    </tr>
+    <tr>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;">Subject</td>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#0f172a;">{{ inquiry.subject|default:"Not specified" }}</td>
+    </tr>
+    <tr>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;">Services</td>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#0f172a;">
+            {% if services_list %}{{ services_list|join:", " }}{% else %}Not specified{% endif %}
+        </td>
+    </tr>
+    <tr>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#64748b;font-weight:600;">Submitted At</td>
+        <td style="padding:10px 12px;border-bottom:1px solid #e2e8f0;color:#0f172a;">{{ inquiry.created_at|date:"Y-m-d H:i" }}</td>
+    </tr>
+</table>
+
+<div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;">
+    <div style="font-size:12px;font-weight:600;color:#64748b;text-transform:uppercase;margin-bottom:8px;">Message</div>
+    <div style="font-size:14px;color:#1e293b;line-height:1.6;white-space:pre-line;">{{ inquiry.message }}</div>
+</div>
+{% endblock %}
