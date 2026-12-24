@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-from django.conf import settings
-=======
 from django.db import transaction
->>>>>>> 64ebe5867eb291dbda07cb1d1b7e3e7dda494678
 from django.utils import timezone
 from django.http import FileResponse
 

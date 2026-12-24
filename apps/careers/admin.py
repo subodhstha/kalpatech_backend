@@ -1,4 +1,10 @@
+import os
+
 from django.contrib import admin
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404
+from django.urls import path, reverse
+from django.utils.html import format_html
 from unfold.admin import ModelAdmin
 
 from config.admin_mixins import PlaceholderAdminMixin
@@ -69,6 +75,7 @@ class JobApplicationAdmin(PlaceholderAdminMixin, ModelAdmin):
         "job",
         "email",
         "status",
+        "cv_download_link",
         "created_at",
     )
 
@@ -83,6 +90,7 @@ class JobApplicationAdmin(PlaceholderAdminMixin, ModelAdmin):
     )
 
     readonly_fields = (
+        "cv_download_link",
         "created_at",
         "updated_at",
     )
@@ -99,6 +107,7 @@ class JobApplicationAdmin(PlaceholderAdminMixin, ModelAdmin):
                     "phone",
                     "location",
                     "status",
+                    "cv_download_link",
                 ),
             },
         ),
@@ -143,6 +152,37 @@ class JobApplicationAdmin(PlaceholderAdminMixin, ModelAdmin):
     )
 
     exclude = ("cv",)
+
+    def get_urls(self):
+        urls = super().get_urls()
+        custom_urls = [
+            path(
+                "<int:object_id>/cv/",
+                self.admin_site.admin_view(self.download_cv_view),
+                name="careers_jobapplication_cv_download",
+            ),
+        ]
+        return custom_urls + urls
+
+    def download_cv_view(self, request, object_id):
+        application = get_object_or_404(JobApplication, pk=object_id)
+        if not application.cv:
+            raise Http404("CV not found.")
+        try:
+            file_handle = application.cv.open("rb")
+        except FileNotFoundError as exc:
+            raise Http404("CV file is missing from storage.") from exc
+
+        filename = os.path.basename(application.cv.name)
+        return FileResponse(file_handle, as_attachment=True, filename=filename)
+
+    @admin.display(description="CV")
+    def cv_download_link(self, obj):
+        if not obj or not obj.pk or not obj.cv:
+            return "No CV uploaded"
+        url = reverse("admin:careers_jobapplication_cv_download", args=[obj.pk])
+        filename = os.path.basename(obj.cv.name)
+        return format_html('<a href="{}" target="_blank" rel="noopener">Download ({})</a>', url, filename)
 
     def has_add_permission(self, request):
 
