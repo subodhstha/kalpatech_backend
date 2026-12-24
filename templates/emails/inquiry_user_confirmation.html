@@ -1,0 +1,25 @@
+{% extends "emails/base_email.html" %}
+
+{% block title %}Thank You for Contacting Kalpa Tech{% endblock %}
+{% block header_subtitle %}Inquiry Confirmation{% endblock %}
+
+{% block content %}
+<h2 style="margin:0 0 12px;font-size:20px;color:#0f172a;">Thank you, {{ inquiry.name }}!</h2>
+<p style="margin:0 0 16px;font-size:14px;color:#475569;line-height:1.6;">
+    We have received your inquiry and appreciate you reaching out to <strong>Kalpa Tech</strong>. Our team is reviewing your message and will get back to you shortly.
+</p>
+
+<div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin-bottom:20px;">
+    <div style="font-size:12px;font-weight:600;color:#64748b;text-transform:uppercase;margin-bottom:10px;">Submission Summary</div>
+    <p style="margin:0 0 6px;font-size:14px;color:#1e293b;"><strong>Subject:</strong> {{ inquiry.subject|default:"General Inquiry" }}</p>
+    {% if services_list %}
+        <p style="margin:0 0 6px;font-size:14px;color:#1e293b;"><strong>Services:</strong> {{ services_list|join:", " }}</p>
+    {% endif %}
+    <p style="margin:0;font-size:14px;color:#1e293b;"><strong>Reference ID:</strong> #INQ-{{ inquiry.id }}</p>
+</div>
+
+<p style="margin:0;font-size:14px;color:#475569;line-height:1.6;">
+    Warm regards,<br>
+    <strong>Kalpa Tech Team</strong>
+</p>
+{% endblock %}

@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 from django.conf import settings
+=======
+from django.db import transaction
+>>>>>>> 64ebe5867eb291dbda07cb1d1b7e3e7dda494678
 from django.utils import timezone
 from django.http import FileResponse
 
@@ -12,6 +16,7 @@ from shared.content_api import (
     AdminCRUDViewSet,
     PublicContentViewSet,
 )
+from shared.emails import send_job_application_notifications
 
 from .models import Job, JobApplication
 
@@ -111,6 +116,10 @@ class JobApplicationCreateView(CreateAPIView):
     permission_classes = [AllowAny]
 
     throttle_classes = [ApplicationThrottle]
+
+    def perform_create(self, serializer):
+        instance = serializer.save()
+        transaction.on_commit(lambda: send_job_application_notifications(instance))
 
 
 class JobApplicationAdminViewSet(AdminCRUDViewSet):

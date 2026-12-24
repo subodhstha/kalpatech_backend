@@ -1,0 +1,23 @@
+{% extends "emails/base_email.html" %}
+
+{% block title %}Application Received - Kalpa Tech{% endblock %}
+{% block header_subtitle %}Careers Application Confirmation{% endblock %}
+
+{% block content %}
+<h2 style="margin:0 0 12px;font-size:20px;color:#0f172a;">Thank you for applying, {{ application.full_name }}!</h2>
+<p style="margin:0 0 16px;font-size:14px;color:#475569;line-height:1.6;">
+    We have received your application for the <strong>{{ job.title }}</strong> position at <strong>Kalpa Tech</strong>. Our hiring team will carefully review your profile and reach out if your qualifications match our needs.
+</p>
+
+<div style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin-bottom:20px;">
+    <div style="font-size:12px;font-weight:600;color:#64748b;text-transform:uppercase;margin-bottom:10px;">Application Summary</div>
+    <p style="margin:0 0 6px;font-size:14px;color:#1e293b;"><strong>Position:</strong> {{ job.title }}</p>
+    <p style="margin:0 0 6px;font-size:14px;color:#1e293b;"><strong>Department:</strong> {{ job.department }}</p>
+    <p style="margin:0;font-size:14px;color:#1e293b;"><strong>Reference ID:</strong> #APP-{{ application.id }}</p>
+</div>
+
+<p style="margin:0;font-size:14px;color:#475569;line-height:1.6;">
+    Best regards,<br>
+    <strong>Kalpa Tech Careers Team</strong>
+</p>
+{% endblock %}
