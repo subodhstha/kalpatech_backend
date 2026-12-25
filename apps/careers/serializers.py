@@ -1,5 +1,6 @@
 import json
 import re
+import unicodedata
 import urllib.parse
 import urllib.request
 
@@ -64,6 +65,14 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
         required=False,
         allow_blank=True,
     )
+    confirm_accurate = serializers.BooleanField(write_only=True, required=True)
+    confirm_privacy = serializers.BooleanField(write_only=True, required=True)
+
+    _HTML_OR_SCRIPT_RE = re.compile(r"<\s*/?\s*[a-zA-Z][^>]*>|javascript:", re.IGNORECASE)
+    _EMOJI_RE = re.compile(
+        r"[\U0001F300-\U0001FAFF\U00002600-\U000027BF\U0001F000-\U0001F02F]+",
+        re.UNICODE,
+    )
 
     class Meta:
         model = JobApplication
@@ -93,6 +102,8 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
             "cover_letter",
             "cv",
             "turnstile_token",
+            "confirm_accurate",
+            "confirm_privacy",
             "created_at",
         ]
 
@@ -114,20 +125,115 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
             raise serializers.ValidationError(exc.messages if hasattr(exc, "messages") else str(exc)) from exc
         return value
 
+    def _reject_html_or_script(self, value, label):
+        if self._HTML_OR_SCRIPT_RE.search(value):
+            raise serializers.ValidationError(f"{label} must not contain HTML or script content.")
+
+    def validate_full_name(self, value):
+        trimmed = value.strip()
+        if len(trimmed) < 2 or len(trimmed) > 50:
+            raise serializers.ValidationError("Full Name must be between 2 and 50 characters.")
+        self._reject_html_or_script(trimmed, "Full Name")
+        if self._EMOJI_RE.search(trimmed):
+            raise serializers.ValidationError("Full Name must not contain emojis.")
+        for ch in trimmed:
+            if ch in (" ", "-", "'", "\u2019"):
+                continue
+            if unicodedata.category(ch).startswith("L"):
+                continue
+            raise serializers.ValidationError(
+                "Full Name may only contain letters, spaces, hyphens, and apostrophes."
+            )
+        return trimmed
+
+    def validate_email(self, value):
+        trimmed = value.strip()
+        if len(trimmed) > 254 or ".." in trimmed or any(c.isspace() for c in trimmed):
+            raise serializers.ValidationError("Please enter a valid email address.")
+        return trimmed
+
     def validate_phone(self, value):
-        try:
-            validate_phone_number(value)
-        except Exception as exc:
-            raise serializers.ValidationError(exc.messages if hasattr(exc, "messages") else str(exc)) from exc
-        return value
+        trimmed = value.strip()
+        if not re.fullmatch(r"\d{10}", trimmed):
+            raise serializers.ValidationError("Phone number must contain exactly 10 digits.")
+        return trimmed
+
+    def validate_location(self, value):
+        trimmed = value.strip()
+        if len(trimmed) < 2 or len(trimmed) > 100:
+            raise serializers.ValidationError("Location must be between 2 and 100 characters.")
+        self._reject_html_or_script(trimmed, "Location")
+        if self._EMOJI_RE.search(trimmed):
+            raise serializers.ValidationError("Location must not contain emojis.")
+        if not any(unicodedata.category(c).startswith("L") for c in trimmed):
+            raise serializers.ValidationError("Please enter a valid location.")
+        return trimmed
+
+    def validate_education_level(self, value):
+        trimmed = value.strip()
+        if not trimmed or len(trimmed) > 100:
+            raise serializers.ValidationError("Education level is required.")
+        self._reject_html_or_script(trimmed, "Education level")
+        return trimmed
+
+    def validate_college(self, value):
+        trimmed = value.strip()
+        if len(trimmed) < 2 or len(trimmed) > 150:
+            raise serializers.ValidationError("College / Institution must be between 2 and 150 characters.")
+        self._reject_html_or_script(trimmed, "College / Institution")
+        return trimmed
+
+    def validate_field_of_study(self, value):
+        trimmed = value.strip()
+        if len(trimmed) < 2 or len(trimmed) > 100:
+            raise serializers.ValidationError("Field of study must be between 2 and 100 characters.")
+        self._reject_html_or_script(trimmed, "Field of study")
+        return trimmed
 
     def validate_graduation_year(self, value):
-        if value and not re.fullmatch(r"\d{4}", value.strip()):
-            raise serializers.ValidationError("Enter a 4-digit graduation year.")
-        return value.strip()
+        trimmed = (value or "").strip()
+        if not re.fullmatch(r"\d{4}", trimmed):
+            raise serializers.ValidationError("Enter a valid four-digit graduation year.")
+        year = int(trimmed)
+        max_year = timezone.localdate().year + 10
+        if year < 1950 or year > max_year:
+            raise serializers.ValidationError(
+                f"Graduation year must be between 1950 and {max_year}."
+            )
+        return trimmed
+
+    def validate_years_of_experience(self, value):
+        trimmed = value.strip()
+        if not trimmed or len(trimmed) > 50:
+            raise serializers.ValidationError("Years of experience is required.")
+        self._reject_html_or_script(trimmed, "Years of experience")
+        return trimmed
+
+    def validate_employment_status(self, value):
+        trimmed = value.strip()
+        if not trimmed or len(trimmed) > 100:
+            raise serializers.ValidationError("Employment status is required.")
+        self._reject_html_or_script(trimmed, "Employment status")
+        return trimmed
+
+    def validate_organization(self, value):
+        trimmed = value.strip()
+        if len(trimmed) > 150:
+            raise serializers.ValidationError("Organization must not exceed 150 characters.")
+        self._reject_html_or_script(trimmed, "Organization")
+        return trimmed
+
+    def validate_technologies(self, value):
+        trimmed = value.strip()
+        if not trimmed or len(trimmed) > 300:
+            raise serializers.ValidationError("Technologies must be between 1 and 300 characters.")
+        self._reject_html_or_script(trimmed, "Technologies")
+        return trimmed
 
     def validate_portfolio_url(self, value):
         if value:
+            if len(value) > 2048:
+                raise serializers.ValidationError("Portfolio URL must not exceed 2048 characters.")
             try:
                 validate_safe_url(value)
             except Exception as exc:
@@ -136,10 +242,50 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
 
     def validate_github_url(self, value):
         if value:
+            if len(value) > 2048:
+                raise serializers.ValidationError("GitHub URL must not exceed 2048 characters.")
             try:
                 validate_safe_url(value)
             except Exception as exc:
                 raise serializers.ValidationError(exc.messages if hasattr(exc, "messages") else str(exc)) from exc
+        return value
+
+    def validate_featured_project(self, value):
+        if value:
+            trimmed = value.strip()
+            if len(trimmed) > 2048:
+                raise serializers.ValidationError("Featured project must not exceed 2048 characters.")
+            self._reject_html_or_script(trimmed, "Featured project")
+            return trimmed
+        return value
+
+    def _validate_word_range(self, value, label):
+        trimmed = value.strip()
+        self._reject_html_or_script(trimmed, label)
+        words = len(trimmed.split()) if trimmed else 0
+        if words < 20 or words > 150:
+            raise serializers.ValidationError(
+                f"Your response must contain between 20 and 150 words (currently {words} words)."
+            )
+        return trimmed
+
+    def validate_why_join(self, value):
+        return self._validate_word_range(value, "This response")
+
+    def validate_about_yourself(self, value):
+        return self._validate_word_range(value, "This response")
+
+    def validate_hope_to_learn(self, value):
+        return self._validate_word_range(value, "This response")
+
+    def validate_confirm_accurate(self, value):
+        if not value:
+            raise serializers.ValidationError("Please confirm your information is accurate.")
+        return value
+
+    def validate_confirm_privacy(self, value):
+        if not value:
+            raise serializers.ValidationError("Please agree to the evaluation terms.")
         return value
 
     def _verify_turnstile(self, token):
@@ -174,6 +320,8 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
+        attrs.pop("confirm_accurate", None)
+        attrs.pop("confirm_privacy", None)
         turnstile_token = attrs.pop("turnstile_token", "")
         self._verify_turnstile(turnstile_token)
 
@@ -186,19 +334,10 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
         return attrs
 
     def validate_job(self, job):
-
-        if not job.is_published:
-
+        if not job.is_published or job.deadline < timezone.localdate():
             raise serializers.ValidationError(
-                "This job is not published."
+                "This job is no longer accepting applications."
             )
-
-        elif job.deadline < timezone.localdate():
-
-            raise serializers.ValidationError(
-                "The application deadline has passed."
-            )
-
         return job
 
     @transaction.atomic

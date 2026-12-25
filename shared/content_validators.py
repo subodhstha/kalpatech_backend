@@ -40,20 +40,30 @@ def validate_image_file(file):
 
 
 def validate_cv(file):
-    """Validate PDF CV extension, MIME type, size, and magic bytes."""
-    FileExtensionValidator(["pdf"])(file)
+    """Validate PDF CV extension, MIME type, size, magic bytes, and EOF marker."""
+    FileExtensionValidator(
+        ["pdf"],
+        message="Only valid PDF files up to 5 MB are accepted.",
+    )(file)
 
-    if file.size > MAX_CV_SIZE:
-        raise ValidationError("CV must not exceed 5 MB.")
+    if file.size == 0 or file.size > MAX_CV_SIZE:
+        raise ValidationError("Only valid PDF files up to 5 MB are accepted.")
 
     content_type = getattr(file, "content_type", None)
     if content_type and content_type.lower() not in ("application/pdf", "application/x-pdf"):
-        raise ValidationError("Unsupported CV MIME type. Upload a PDF file.")
+        raise ValidationError("Only valid PDF files up to 5 MB are accepted.")
 
     position = file.tell()
     try:
         file.seek(0)
-        if file.read(5) != b"%PDF-":
-            raise ValidationError("Upload a valid PDF file.")
+        header = file.read(5)
+        if header != b"%PDF-":
+            raise ValidationError("The uploaded file is not a valid PDF.")
+        # Check for %%EOF marker near the end of the file to reject truncated/corrupted PDFs
+        tail_offset = max(0, file.size - 1024)
+        file.seek(tail_offset)
+        tail = file.read()
+        if b"%%EOF" not in tail:
+            raise ValidationError("The uploaded file is not a valid PDF.")
     finally:
         file.seek(position)
