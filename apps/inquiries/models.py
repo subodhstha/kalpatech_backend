@@ -15,9 +15,13 @@ class Inquiry(BaseModel):
 
         NEW = "new", "New"
 
+        CONTACTED = "contacted", "Contacted"
+
         IN_PROGRESS = "in_progress", "In Progress"
 
         RESOLVED = "resolved", "Resolved"
+
+        CLOSED = "closed", "Closed"
 
     name = models.CharField(max_length=150)
 

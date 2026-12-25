@@ -1,15 +1,13 @@
-import json
 import re
-import urllib.parse
 import urllib.request
 
-from django.conf import settings
 from django.db import transaction
 from django.utils import timezone
 
 from rest_framework import serializers
 
 from shared.serializers import XSSProtectedSerializerMixin
+from shared.turnstile import verify_turnstile_token
 from shared.validators import (
     validate_country_code,
     validate_phone_number,
@@ -143,34 +141,7 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
         return value
 
     def _verify_turnstile(self, token):
-        secret = getattr(settings, "TURNSTILE_SECRET_KEY", "")
-        if not secret:
-            return
-        if not token:
-            raise serializers.ValidationError(
-                {"turnstile_token": "CAPTCHA verification is required."}
-            )
-
-        payload = urllib.parse.urlencode(
-            {"secret": secret, "response": token}
-        ).encode("utf-8")
-        req = urllib.request.Request(
-            settings.TURNSTILE_VERIFY_URL,
-            data=payload,
-            method="POST",
-        )
-        try:
-            with urllib.request.urlopen(req, timeout=5) as resp:
-                result = json.loads(resp.read().decode("utf-8"))
-        except Exception as exc:
-            raise serializers.ValidationError(
-                {"turnstile_token": "CAPTCHA verification failed. Please try again."}
-            ) from exc
-
-        if not result.get("success"):
-            raise serializers.ValidationError(
-                {"turnstile_token": "CAPTCHA verification failed. Please try again."}
-            )
+        verify_turnstile_token(token, urlopen_fn=urllib.request.urlopen)
 
     def validate(self, attrs):
         attrs = super().validate(attrs)

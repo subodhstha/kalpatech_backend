@@ -1,6 +1,9 @@
+import urllib.request
+
 from rest_framework import serializers
 
 from shared.serializers import XSSProtectedSerializerMixin
+from shared.turnstile import verify_turnstile_token
 from shared.validators import validate_no_xss
 
 from .models import Inquiry
@@ -18,6 +21,11 @@ class InquirySerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer
         allow_blank=True,
         default="",
     )
+    turnstile_token = serializers.CharField(
+        write_only=True,
+        required=False,
+        allow_blank=True,
+    )
 
     class Meta:
         model = Inquiry
@@ -30,6 +38,7 @@ class InquirySerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer
             "services",
             "subject",
             "message",
+            "turnstile_token",
             "created_at",
         ]
         read_only_fields = [
@@ -75,6 +84,9 @@ class InquirySerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
+        turnstile_token = attrs.pop("turnstile_token", "")
+        verify_turnstile_token(turnstile_token, urlopen_fn=urllib.request.urlopen)
+
         subject = (attrs.get("subject") or "").strip()
         services = attrs.get("services") or []
         if not subject:
@@ -86,9 +98,38 @@ class InquirySerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer
 
 class InquiryAdminSerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer):
     ALLOWED_TRANSITIONS = {
-        Inquiry.Status.NEW: {Inquiry.Status.NEW, Inquiry.Status.IN_PROGRESS, Inquiry.Status.RESOLVED},
-        Inquiry.Status.IN_PROGRESS: {Inquiry.Status.NEW, Inquiry.Status.IN_PROGRESS, Inquiry.Status.RESOLVED},
-        Inquiry.Status.RESOLVED: {Inquiry.Status.RESOLVED, Inquiry.Status.IN_PROGRESS},
+        Inquiry.Status.NEW: {
+            Inquiry.Status.NEW,
+            Inquiry.Status.CONTACTED,
+            Inquiry.Status.IN_PROGRESS,
+            Inquiry.Status.RESOLVED,
+            Inquiry.Status.CLOSED,
+        },
+        Inquiry.Status.CONTACTED: {
+            Inquiry.Status.NEW,
+            Inquiry.Status.CONTACTED,
+            Inquiry.Status.IN_PROGRESS,
+            Inquiry.Status.RESOLVED,
+            Inquiry.Status.CLOSED,
+        },
+        Inquiry.Status.IN_PROGRESS: {
+            Inquiry.Status.NEW,
+            Inquiry.Status.CONTACTED,
+            Inquiry.Status.IN_PROGRESS,
+            Inquiry.Status.RESOLVED,
+            Inquiry.Status.CLOSED,
+        },
+        Inquiry.Status.RESOLVED: {
+            Inquiry.Status.CONTACTED,
+            Inquiry.Status.IN_PROGRESS,
+            Inquiry.Status.RESOLVED,
+            Inquiry.Status.CLOSED,
+        },
+        Inquiry.Status.CLOSED: {
+            Inquiry.Status.IN_PROGRESS,
+            Inquiry.Status.RESOLVED,
+            Inquiry.Status.CLOSED,
+        },
     }
     class Meta:
         model = Inquiry
