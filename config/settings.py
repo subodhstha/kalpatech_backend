@@ -515,3 +515,20 @@ UNFOLD = {
         ],
     },
 }
+
+
+CELERY_BROKER_URL = env(
+    "REDIS_URL",
+    default="redis://localhost:6379/0"
+)
+
+CELERY_TASK_SERIALIZER = "json"
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_RESULT_SERIALIZER = "json"
+
+CELERY_TIMEZONE = "Asia/Kathmandu"
+CELERY_ENABLE_UTC = True
+
+CELERY_TASK_TRACK_STARTED = True
+CELERY_TASK_TIME_LIMIT = 300
+CELERY_TASK_SOFT_TIME_LIMIT = 240

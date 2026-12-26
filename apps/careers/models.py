@@ -48,13 +48,15 @@ class JobApplication(BaseModel):
 
         NEW = "new", "New"
 
-        REVIEWING = "reviewing", "Reviewing"
+        CONTACTED = "contacted", "Contacted"
 
         SHORTLISTED = "shortlisted", "Shortlisted"
 
-        REJECTED = "rejected", "Rejected"
+        INTERVIEW_SCHEDULED = "interview_scheduled", "Interview Scheduled"
 
-        HIRED = "hired", "Hired"
+        SELECTED = "selected", "Selected"
+
+        REJECTED = "rejected", "Rejected"
 
     job = models.ForeignKey(
         Job,
@@ -164,7 +166,7 @@ class JobApplication(BaseModel):
     )
 
     status = models.CharField(
-        max_length=20,
+        max_length=30,
         choices=Status.choices,
         default=Status.NEW,
     )

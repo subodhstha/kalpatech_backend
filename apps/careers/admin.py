@@ -84,6 +84,10 @@ class JobApplicationAdmin(PlaceholderAdminMixin, ModelAdmin):
         "job",
     )
 
+    list_editable = (
+        "status",
+    )
+
     search_fields = (
         "full_name",
         "email",
