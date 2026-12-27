@@ -9,8 +9,17 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 
+from config.views import root_landing
+
 
 urlpatterns = [
+
+    # Backend Root Landing Page
+    path(
+        "",
+        root_landing,
+        name="root-landing",
+    ),
 
     # Django Admin
     path(
