@@ -1,6 +1,8 @@
 import re
 import urllib.request
 
+import unicodedata
+
 from django.db import transaction
 from django.utils import timezone
 
@@ -24,6 +26,7 @@ class JobSerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer):
 
         fields = [
             "id",
+            "uid",
             "title",
             "slug",
             "department",
@@ -51,6 +54,7 @@ class JobAdminSerializer(JobSerializer):
 
         read_only_fields = [
             "id",
+            "uid",
             "created_at",
             "updated_at",
         ]
@@ -76,6 +80,7 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
 
         fields = [
             "id",
+            "uid",
             "job",
             "full_name",
             "email",
@@ -106,6 +111,7 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
 
         read_only_fields = [
             "id",
+            "uid",
             "created_at",
         ]
 
@@ -275,6 +281,15 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
     def validate_hope_to_learn(self, value):
         return self._validate_word_range(value, "This response")
 
+    def validate_cover_letter(self, value):
+        trimmed = (value or "").strip()
+        if not trimmed:
+            raise serializers.ValidationError("Cover letter is required.")
+        if len(trimmed) > 3000:
+            raise serializers.ValidationError("Cover letter must not exceed 3000 characters.")
+        self._reject_html_or_script(trimmed, "Cover letter")
+        return trimmed
+
     def validate_confirm_accurate(self, value):
         if not value:
             raise serializers.ValidationError("Please confirm your information is accurate.")
@@ -341,6 +356,7 @@ class JobApplicationAdminSerializer(
 
         fields = [
             "id",
+            "uid",
             "job",
             "full_name",
             "email",
