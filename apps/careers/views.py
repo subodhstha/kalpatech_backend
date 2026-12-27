@@ -13,7 +13,7 @@ from shared.content_api import (
     AdminCRUDViewSet,
     PublicContentViewSet,
 )
-from shared.emails import send_job_application_notifications
+from apps.careers.tasks import send_job_application_emails
 
 from .models import Job, JobApplication
 
@@ -116,7 +116,10 @@ class JobApplicationCreateView(CreateAPIView):
 
     def perform_create(self, serializer):
         instance = serializer.save()
-        transaction.on_commit(lambda: send_job_application_notifications(instance))
+
+        transaction.on_commit(
+            lambda: send_job_application_emails.delay(instance.id)
+        )
 
 
 class JobApplicationAdminViewSet(AdminCRUDViewSet):
