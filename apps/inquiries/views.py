@@ -15,7 +15,7 @@ from rest_framework import filters
 from rest_framework.throttling import AnonRateThrottle
 
 from apps.audit.services import record_admin_action
-from shared.emails import send_inquiry_notifications
+from .tasks import send_inquiry_emails
 from shared.pagination import StandardPagination
 
 from .models import Inquiry
@@ -44,7 +44,7 @@ class InquiryCreateView(CreateAPIView):
 
     def perform_create(self, serializer):
         instance = serializer.save()
-        transaction.on_commit(lambda: send_inquiry_notifications(instance))
+        transaction.on_commit(lambda: send_inquiry_emails.delay(instance.id))
 
 
 # GET API - Retrieve all inquiries
