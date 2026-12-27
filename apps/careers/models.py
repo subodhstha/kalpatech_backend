@@ -1,3 +1,5 @@
+import uuid
+
 from django.db import models
 from django_ckeditor_5.fields import CKEditor5Field
 
@@ -13,6 +15,8 @@ from shared.private_storage import (
 
 
 class Job(PublishableModel):
+
+    uid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
 
     title = models.CharField(max_length=255)
 
@@ -43,6 +47,8 @@ class Job(PublishableModel):
 
 
 class JobApplication(BaseModel):
+
+    uid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
 
     class Status(models.TextChoices):
 
