@@ -135,7 +135,7 @@ DEFAULT_FROM_EMAIL = os.getenv(
 ).strip()
 COMPANY_NOTIFICATION_EMAIL = os.getenv(
     "COMPANY_NOTIFICATION_EMAIL",
-    "prasamshapanday111@gmail.com",
+    "cucuyf01@gmail.com",
 ).strip()
 INSTALLED_APPS = [
     # Unfold Admin UI (must be before django.contrib.admin)

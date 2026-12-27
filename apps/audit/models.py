@@ -1,8 +1,12 @@
+import uuid
+
 from django.conf import settings
 from django.db import models
 
 
 class AuditLog(models.Model):
+    uid = models.UUIDField(default=uuid.uuid4, unique=True, editable=False)
+
     class Action(models.TextChoices):
         CREATE = "create", "Create"
         UPDATE = "update", "Update"
