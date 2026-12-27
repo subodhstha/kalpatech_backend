@@ -26,7 +26,6 @@ class JobSerializer(XSSProtectedSerializerMixin, serializers.ModelSerializer):
 
         fields = [
             "id",
-            "uid",
             "title",
             "slug",
             "department",
@@ -54,7 +53,6 @@ class JobAdminSerializer(JobSerializer):
 
         read_only_fields = [
             "id",
-            "uid",
             "created_at",
             "updated_at",
         ]
@@ -80,7 +78,6 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
 
         fields = [
             "id",
-            "uid",
             "job",
             "full_name",
             "email",
@@ -111,7 +108,6 @@ class JobApplicationSerializer(XSSProtectedSerializerMixin, serializers.ModelSer
 
         read_only_fields = [
             "id",
-            "uid",
             "created_at",
         ]
 
@@ -356,7 +352,6 @@ class JobApplicationAdminSerializer(
 
         fields = [
             "id",
-            "uid",
             "job",
             "full_name",
             "email",
