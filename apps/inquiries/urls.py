@@ -25,7 +25,7 @@ urlpatterns = [
 
     # GET, PUT, PATCH, DELETE
     path(
-        "admin/inquiries/<int:pk>/",
+        "admin/inquiries/<uuid:pk>/",
         InquiryDetailView.as_view(),
         name="inquiry-detail",
     ),
