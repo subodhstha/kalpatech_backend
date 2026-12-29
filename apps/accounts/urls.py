@@ -1,6 +1,11 @@
+from django.urls import path
 from rest_framework.routers import SimpleRouter
 
-from .views import AccountAdminViewSet
+from .views import (
+    AccountAdminViewSet,
+    AdminPasswordResetConfirmView,
+    AdminPasswordResetRequestView,
+)
 
 
 router = SimpleRouter()
@@ -11,4 +16,15 @@ router.register(
     basename="accounts-admin",
 )
 
-urlpatterns = router.urls
+urlpatterns = [
+    path(
+        "admin/auth/password-reset/",
+        AdminPasswordResetRequestView.as_view(),
+        name="admin-api-password-reset",
+    ),
+    path(
+        "admin/auth/password-reset/confirm/",
+        AdminPasswordResetConfirmView.as_view(),
+        name="admin-api-password-reset-confirm",
+    ),
+] + router.urls

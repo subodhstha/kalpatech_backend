@@ -1,8 +1,21 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from django.contrib.auth.forms import SetPasswordForm
 from unfold.forms import UserCreationForm
 
 User = get_user_model()
+
+
+class AdminForgotPasswordForm(forms.Form):
+    email = forms.EmailField(
+        required=True,
+        label="Email address",
+        widget=forms.EmailInput(attrs={"autocomplete": "email"}),
+    )
+
+
+class AdminSetNewPasswordForm(SetPasswordForm):
+    pass
 
 
 class AdminRegisterForm(UserCreationForm):

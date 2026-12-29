@@ -172,3 +172,20 @@ def send_job_application_notifications(application) -> tuple[bool, bool]:
                 pass
 
     return (company_sent, user_sent)
+
+
+def send_admin_password_reset_email(user, reset_url: str) -> bool:
+    """Send a single-use password reset link to an authorized administrator account."""
+    if not user or not user.is_active or not user.is_staff or not user.email:
+        return False
+
+    return _send_templated_email(
+        subject="Reset Your Kalpa Tech Admin Password",
+        to_emails=[user.email],
+        template_name="emails/admin_password_reset.html",
+        context={
+            "user": user,
+            "reset_url": reset_url,
+            "company_name": "Kalpa Tech",
+        },
+    )

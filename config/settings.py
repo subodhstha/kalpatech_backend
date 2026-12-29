@@ -137,6 +137,7 @@ COMPANY_NOTIFICATION_EMAIL = os.getenv(
     "COMPANY_NOTIFICATION_EMAIL",
     "cucuyf01@gmail.com",
 ).strip()
+PASSWORD_RESET_TIMEOUT = int(os.getenv("PASSWORD_RESET_TIMEOUT", "1800"))
 INSTALLED_APPS = [
     # Unfold Admin UI (must be before django.contrib.admin)
     "unfold",
