@@ -9,6 +9,8 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 
+from apps.accounts.views import admin_register_view
+
 from config.views import root_landing
 
 
@@ -19,6 +21,13 @@ urlpatterns = [
         "",
         root_landing,
         name="root-landing",
+    ),
+
+    # Admin self-registration
+    path(
+        "admin/register/",
+        admin_register_view,
+        name="admin-register",
     ),
 
     # Django Admin

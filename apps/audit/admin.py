@@ -4,6 +4,11 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import Group, User
 from unfold.admin import ModelAdmin
 from unfold.decorators import display
+from unfold.forms import (
+    AdminPasswordChangeForm,
+    UserChangeForm,
+    UserCreationForm,
+)
 
 from .models import AuditLog
 
@@ -82,18 +87,63 @@ admin.site.unregister(User)
 
 @admin.register(User)
 class UserAdmin(BaseUserAdmin, ModelAdmin):
+    form = UserChangeForm
+    add_form = UserCreationForm
+    change_password_form = AdminPasswordChangeForm
+
     list_display = (
         "username",
         "email",
         "first_name",
         "last_name",
+        "is_active",
         "is_staff",
         "is_superuser",
         "display_roles",
     )
 
+    list_filter = (
+        "is_active",
+        "is_staff",
+        "is_superuser",
+        "groups",
+    )
+
+    def _is_staff_admin(self, request):
+        return bool(request.user.is_authenticated and request.user.is_active and request.user.is_staff)
+
+    def has_module_permission(self, request):
+        return self._is_staff_admin(request)
+
+    def has_view_permission(self, request, obj=None):
+        if obj is not None and obj.is_superuser and not request.user.is_superuser:
+            return False
+        return self._is_staff_admin(request)
+
+    def has_add_permission(self, request):
+        return self._is_staff_admin(request)
+
+    def has_change_permission(self, request, obj=None):
+        if obj is not None and obj.is_superuser and not request.user.is_superuser:
+            return False
+        return self._is_staff_admin(request)
+
+    def has_delete_permission(self, request, obj=None):
+        if obj is not None and (obj.is_superuser or obj.pk == request.user.pk):
+            return False
+        return request.user.is_superuser
+
+    def get_readonly_fields(self, request, obj=None):
+        readonly = list(super().get_readonly_fields(request, obj))
+        if not request.user.is_superuser and "is_superuser" not in readonly:
+            readonly.append("is_superuser")
+        return readonly
+
     def get_queryset(self, request):
-        return super().get_queryset(request).prefetch_related("groups")
+        qs = super().get_queryset(request).prefetch_related("groups")
+        if not request.user.is_superuser:
+            qs = qs.filter(is_superuser=False)
+        return qs
 
     @display(description="Roles")
     def display_roles(self, obj):
