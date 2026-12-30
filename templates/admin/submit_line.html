@@ -17,13 +17,12 @@
             </button>
         {% endif %}
 
-        {% if show_save_and_continue %}
-            <button type="submit" name="_continue" form="{{ opts.model_name }}_form"
-                    class="inline-flex items-center gap-2 rounded-md border border-base-300 bg-white px-4 py-2.5 text-sm font-medium text-base-800 transition hover:bg-base-100 hover:border-base-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:border-base-700 dark:bg-base-800 dark:text-base-100 dark:hover:bg-base-700 dark:hover:border-base-500 cursor-pointer">
-                <span class="material-symbols-outlined text-lg" aria-hidden="true">edit</span>
-                <span>{% trans "Save & Continue Editing" %}</span>
-            </button>
-        {% endif %}
+        {% url opts|admin_urlname:'changelist' as changelist_url %}
+        <a href="{% add_preserved_filters changelist_url %}"
+           class="inline-flex items-center gap-2 rounded-md border border-base-300 bg-white px-4 py-2.5 text-sm font-medium text-base-800 transition hover:bg-base-100 hover:border-base-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 dark:border-base-700 dark:bg-base-800 dark:text-base-100 dark:hover:bg-base-700 dark:hover:border-base-500">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+            <span>{% trans "Cancel" %}</span>
+        </a>
     </div>
 
     {% if show_delete_link and original %}

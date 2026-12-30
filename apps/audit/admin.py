@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import GroupAdmin as BaseGroupAdmin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth.models import Group, User
+from django.core.exceptions import PermissionDenied
 from unfold.admin import ModelAdmin
 from unfold.decorators import display
 from unfold.forms import (
@@ -133,11 +134,22 @@ class UserAdmin(BaseUserAdmin, ModelAdmin):
             return False
         return request.user.is_superuser
 
+    def user_change_password(self, request, id, form_url=""):
+        if not request.user.is_superuser:
+            raise PermissionDenied("Only superusers can reset user passwords.")
+        return super().user_change_password(request, id, form_url=form_url)
+
     def get_readonly_fields(self, request, obj=None):
         readonly = list(super().get_readonly_fields(request, obj))
         if not request.user.is_superuser and "is_superuser" not in readonly:
             readonly.append("is_superuser")
         return readonly
+
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        if obj is not None and not request.user.is_superuser and "password" in form.base_fields:
+            form.base_fields["password"].help_text = "Only superusers can change passwords."
+        return form
 
     def get_queryset(self, request):
         qs = super().get_queryset(request).prefetch_related("groups")

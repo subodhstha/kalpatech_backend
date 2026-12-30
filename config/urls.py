@@ -9,13 +9,7 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 
-from apps.accounts.views import (
-    admin_password_reset_complete_view,
-    admin_password_reset_confirm_view,
-    admin_password_reset_done_view,
-    admin_password_reset_view,
-    admin_register_view,
-)
+from apps.accounts.views import admin_register_view
 
 from config.views import root_landing
 
@@ -34,28 +28,6 @@ urlpatterns = [
         "admin/register/",
         admin_register_view,
         name="admin-register",
-    ),
-
-    # Admin password reset flow
-    path(
-        "admin/password_reset/",
-        admin_password_reset_view,
-        name="admin_password_reset",
-    ),
-    path(
-        "admin/password_reset/done/",
-        admin_password_reset_done_view,
-        name="password_reset_done",
-    ),
-    path(
-        "admin/reset/<uidb64>/<token>/",
-        admin_password_reset_confirm_view,
-        name="password_reset_confirm",
-    ),
-    path(
-        "admin/reset/done/",
-        admin_password_reset_complete_view,
-        name="password_reset_complete",
     ),
 
     # Django Admin
