@@ -200,6 +200,7 @@ REST_FRAMEWORK = {
         "anon": "60/minute",
         "user": "300/minute",
         "job_application": os.getenv("JOB_APPLICATION_THROTTLE_RATE", "5/hour"),
+        "email_submission": os.getenv("EMAIL_SUBMISSION_THROTTLE_RATE", "3/hour"),
         "inquiry": "10/hour",
     },
     "DEFAULT_RENDERER_CLASSES": (
@@ -244,7 +245,7 @@ CORS_ALLOW_CREDENTIALS = True
 X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SESSION_COOKIE_HTTPONLY = True
-SESSION_COOKIE_AGE = 86400 
+SESSION_COOKIE_AGE = 86400
 CSRF_COOKIE_HTTPONLY = True
 
 if not DEBUG:

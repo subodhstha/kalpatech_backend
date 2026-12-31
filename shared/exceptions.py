@@ -84,10 +84,21 @@ def custom_exception_handler(exc, context):
                 }
             }
         elif isinstance(exc, Throttled):
+            wait = int(exc.wait) if exc.wait is not None else None
+            if wait is not None and wait > 0:
+                minutes, seconds = divmod(wait, 60)
+                if minutes > 0:
+                    wait_text = f"{minutes}m {seconds}s" if seconds else f"{minutes}m"
+                else:
+                    wait_text = f"{seconds}s"
+                message = f"Too many requests. Please try again in {wait_text}."
+            else:
+                message = "Too many requests. Please try again later."
             payload = {
                 "error": {
                     "code": "throttled",
-                    "message": "Too many requests. Please try again later.",
+                    "message": message,
+                    "retry_after": wait,
                 }
             }
         elif isinstance(exc, (NotAuthenticated, AuthenticationFailed)):

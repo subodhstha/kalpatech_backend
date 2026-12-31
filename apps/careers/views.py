@@ -13,6 +13,7 @@ from shared.content_api import (
     AdminCRUDViewSet,
     PublicContentViewSet,
 )
+from shared.throttles import EmailRateThrottle
 from apps.careers.tasks import send_job_application_emails
 
 from .models import Job, JobApplication
@@ -110,9 +111,11 @@ class JobApplicationCreateView(CreateAPIView):
 
     serializer_class = JobApplicationSerializer
 
+    authentication_classes = []
+
     permission_classes = [AllowAny]
 
-    throttle_classes = [ApplicationThrottle]
+    throttle_classes = [ApplicationThrottle, EmailRateThrottle]
 
     def perform_create(self, serializer):
         instance = serializer.save()

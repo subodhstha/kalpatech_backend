@@ -13,6 +13,7 @@ from rest_framework.permissions import (
 
 from rest_framework import filters
 from rest_framework.throttling import AnonRateThrottle
+from shared.throttles import EmailRateThrottle
 
 from apps.audit.services import record_admin_action
 from .tasks import send_inquiry_emails
@@ -40,7 +41,7 @@ class InquiryCreateView(CreateAPIView):
 
     permission_classes = [AllowAny]
 
-    throttle_classes = [InquiryThrottle]
+    throttle_classes = [InquiryThrottle, EmailRateThrottle]
 
     def perform_create(self, serializer):
         instance = serializer.save()
