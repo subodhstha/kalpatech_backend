@@ -8,9 +8,9 @@ import dj_database_url
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-env = environ.Env(
-    DEBUG=(bool, False)
-)
+env = environ.Env()
+DEBUG = os.getenv("DEBUG", "False") == "True"
+
 
 environ.Env.read_env(BASE_DIR / ".env")
 
@@ -18,8 +18,6 @@ SECRET_KEY = os.getenv(
     "SECRET_KEY",
     "django-insecure-r8#uh7xj#tug55n6k3y(uj#-sk8+hp3enttce9*qm4ov55#ll2",
 )
-
-DEBUG = os.getenv("DEBUG", "False") == "True"
 
 ALLOWED_HOSTS = [
     host.strip()
